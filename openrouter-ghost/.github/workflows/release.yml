@@ -43,7 +43,7 @@ jobs:
           TARGETS
       - name: One archive with every platform
         run: |
-          rsync -a --exclude .git --exclude .github --exclude dist --exclude bin --exclude process --exclude tests ./ "dist/$PLUGIN_ID/"
+          rsync -a --exclude .git --exclude .github --exclude dist --exclude bin --exclude process --exclude tests --exclude file-icons ./ "dist/$PLUGIN_ID/"
           ls -lR "dist/$PLUGIN_ID/bin"
           tar -C dist -czf "dist/$PLUGIN_ID.tar.gz" "$PLUGIN_ID"
       - uses: softprops/action-gh-release@v2

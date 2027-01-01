@@ -82,6 +82,13 @@ chad plugin test . --script tests/chad/model-menu.chad      # scripted session: 
 
 Releases cross-compile all five platforms in one GitHub Actions job (`.github/workflows/release.yml`).
 
+## File Icons
+
+This repository also holds [File Icons](file-icons/), a separate plugin with
+colorful file and folder icons (`chad plugin install file-icons`). It has its
+own version and releases: tag `file-icons-v<version>`
+(`.github/workflows/file-icons.yml`).
+
 ## License
 
 MIT

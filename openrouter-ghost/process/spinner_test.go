@@ -21,6 +21,7 @@ func TestNoSpinnerForAFastAnswer(t *testing.T) {
 	}
 }
 
+
 func TestSpinnerForASlowAnswer(t *testing.T) {
 	out := &bytes.Buffer{}
 	a := &app{out: out}
