@@ -1,0 +1,49 @@
+# Murad Yellow Era: AMOLED black with golden accents.
+appearance = "dark"
+
+[colors]
+base = "#000000"
+mantle = "#0e0c07"
+crust = "#000000"
+surface0 = "#2e2710"
+surface1 = "#4a3f1c"
+surface2 = "#6b5c2e"
+overlay0 = "#716b5c"
+overlay1 = "#898272"
+overlay2 = "#a39c8a"
+subtext0 = "#b8b19f"
+subtext1 = "#dad4c5"
+text = "#f2ede0"
+lavender = "#c5b8ff"
+blue = "#8abfff"
+sapphire = "#7fcdea"
+sky = "#8ad8ec"
+teal = "#6fd6cc"
+green = "#a9d865"
+yellow = "#ffdf5d"
+peach = "#ffae70"
+maroon = "#ffa899"
+red = "#ff7b72"
+mauve = "#c9a6ff"
+pink = "#f5a0cf"
+flamingo = "#ffb8a8"
+rosewater = "#ffdf5d"
+
+[ui]
+accent = "#ffdf5d"
+danger = "#ff7b72"
+warning = "#ffab4a"      # amber, apart from the yellow accent
+success = "#a9d865"
+merged = "#c9a6ff"
+bg_sunken = "#29251a"    # all-black chrome: borders need to show
+
+[syntax]
+keyword = "#ff7b72"
+function = "#ffdf5d"
+name = "#6fd6cc"
+constant = "#ffae70"
+tag = "#f5a0cf"
+string = "#b9dc7c"
+comment = "#898272"
+text = "#f2ede0"
+punctuation = "#a39c8a"

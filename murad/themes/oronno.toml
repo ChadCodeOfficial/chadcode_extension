@@ -1,0 +1,52 @@
+# Murad Oronno: black frame and side panels, a dark neutral editor, code colors
+# in the style of One Dark Pro (vivid).
+appearance = "dark"
+
+[colors]
+base = "#141414"
+mantle = "#000000"
+crust = "#000000"
+surface0 = "#262626"
+surface1 = "#363636"
+surface2 = "#4a4a4a"
+overlay0 = "#757575"
+overlay1 = "#8c8c8c"
+overlay2 = "#a3a3a3"
+subtext0 = "#b5b5b5"
+subtext1 = "#cccccc"
+text = "#e0e0e0"
+lavender = "#b4a7f5"
+blue = "#61afef"
+sapphire = "#56b6e8"
+sky = "#5cc8dc"
+teal = "#2bbac5"
+green = "#89ca78"
+yellow = "#e5c07b"
+peach = "#e0955a"
+maroon = "#f08a8a"
+red = "#ef596f"
+mauve = "#c678dd"
+pink = "#d55fde"
+flamingo = "#f0a0a0"
+rosewater = "#61afef"
+
+[ui]
+accent = "#61afef"
+danger = "#ef596f"
+warning = "#e5c07b"
+success = "#89ca78"
+merged = "#c678dd"
+bg_sunken = "#000000"
+
+[syntax]
+keyword = "#d55fde"
+function = "#61afef"
+name = "#e5c07b"
+constant = "#e0955a"
+tag = "#ef596f"
+string = "#89ca78"
+comment = "#8c8c8c"
+text = "#e0e0e0"
+punctuation = "#a3a3a3"
+# Marked by language servers:
+parameter = "#ef596f"

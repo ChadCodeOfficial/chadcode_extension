@@ -1,0 +1,146 @@
+[plugin]
+id = "openrouter-ghost"
+name = "OpenRouter Ghost"
+version = "0.6.0"
+description = "Ghost-text code suggestions from any OpenRouter model. Tab accepts."
+authors = ["mozaddedalfeshani"]
+repository = "https://github.com/mozaddedalfeshani/chad-code-ghost-suggestion"
+tags = ["ai", "completion", "openrouter"]
+api = "1.0"
+min_chad = "0.8.84"
+permissions = ["network", "secrets", "state"]
+# The program sends code to OpenRouter: only in folders the user trusts.
+untrusted = "limited"
+
+[[settings]]
+key = "model"
+title = "Model"
+description = "Fast, small coder models feel best for ghost text. Pick Custom to type any OpenRouter model id."
+type = "choice"
+choices = [
+  { value = "qwen/qwen3-coder-30b-a3b-instruct", label = "Qwen3 Coder 30B A3B · fast, small (recommended)" },
+  { value = "mistralai/codestral-2508", label = "Codestral · made for code completion" },
+  { value = "qwen/qwen3-coder-flash", label = "Qwen3 Coder Flash · fast" },
+  { value = "deepseek/deepseek-v4.1-flash", label = "DeepSeek V4.1 Flash · cheap" },
+  { value = "google/gemini-3.1-flash-lite", label = "Gemini 3.1 Flash Lite · fast" },
+  { value = "openai/gpt-4.1-nano", label = "GPT-4.1 nano · fast" },
+  { value = "anthropic/claude-haiku-5.5", label = "Claude Haiku 5.5 · smarter" },
+  { value = "qwen/qwen-2.5-coder-32b-instruct", label = "Qwen 2.5 Coder 32B · old default" },
+  { value = "custom", label = "Custom (type the id below)" },
+]
+default = "qwen/qwen3-coder-30b-a3b-instruct"
+scope = "machine"
+
+[[settings]]
+key = "custom_model"
+title = "Custom model id"
+description = "Used when Model is Custom, e.g. anthropic/claude-sonnet-5.5 (see openrouter.ai/models)."
+type = "string"
+default = ""
+scope = "machine"
+
+[[settings]]
+key = "automatic"
+title = "Suggest while typing"
+description = "Off: only when you ask (⌥\\). Saves quota."
+type = "bool"
+default = true
+
+[[settings]]
+key = "prefetch"
+title = "Preload the next suggestion"
+description = "While a suggestion shows, ask for the one after it in the background, so it appears at once after Tab. Uses up to twice the requests."
+type = "bool"
+default = true
+
+[[settings]]
+key = "next_edit"
+title = "Suggest the next edit"
+description = "After you change something, look for other places in the file that must change too. Tab jumps there, Tab again accepts. One more request per edit."
+type = "bool"
+default = true
+
+[[settings]]
+key = "max_tokens"
+title = "Max tokens per suggestion"
+type = "int"
+min = 16
+max = 1024
+default = 128
+
+[[settings]]
+key = "lines_before"
+title = "Lines of context before the cursor"
+type = "int"
+min = 1
+max = 1000
+default = 80
+
+[[settings]]
+key = "lines_after"
+title = "Lines of context after the cursor"
+type = "int"
+min = 0
+max = 1000
+default = 30
+
+[[commands]]
+id = "openrouter-ghost.pick_model"
+title = "OpenRouter Ghost: Choose from all OpenRouter models…"
+
+[[commands]]
+id = "openrouter-ghost.set_key"
+title = "OpenRouter Ghost: Set API key"
+
+[[commands]]
+id = "openrouter-ghost.forget_key"
+title = "OpenRouter Ghost: Forget API key"
+
+# ---- the model menu's commands (the program fills the status item's and ✦'s menus with menus/set)
+
+[[commands]]
+id = "openrouter-ghost.toggle_suggestions"
+title = "OpenRouter Ghost: Turn inline suggestions off / on"
+
+[[commands]]
+id = "openrouter-ghost.use.qwen_qwen3_coder_30b_a3b_instruct"
+title = "OpenRouter Ghost: Use Qwen3 Coder 30B A3B"
+
+[[commands]]
+id = "openrouter-ghost.use.mistralai_codestral_2508"
+title = "OpenRouter Ghost: Use Codestral"
+
+[[commands]]
+id = "openrouter-ghost.use.qwen_qwen3_coder_flash"
+title = "OpenRouter Ghost: Use Qwen3 Coder Flash"
+
+[[commands]]
+id = "openrouter-ghost.use.deepseek_deepseek_v4_1_flash"
+title = "OpenRouter Ghost: Use DeepSeek V4.1 Flash"
+
+[[commands]]
+id = "openrouter-ghost.use.google_gemini_3_1_flash_lite"
+title = "OpenRouter Ghost: Use Gemini 3.1 Flash Lite"
+
+[[commands]]
+id = "openrouter-ghost.use.openai_gpt_4_1_nano"
+title = "OpenRouter Ghost: Use GPT-4.1 nano"
+
+[[commands]]
+id = "openrouter-ghost.use.anthropic_claude_haiku_5_5"
+title = "OpenRouter Ghost: Use Claude Haiku 5.5"
+
+[[commands]]
+id = "openrouter-ghost.use.qwen_qwen_2_5_coder_32b_instruct"
+title = "OpenRouter Ghost: Use Qwen 2.5 Coder 32B"
+
+[program]
+command = ["${plugin.dir}/bin/${platform.os}-${platform.arch}/openrouter-ghost${platform.exe}"]
+# Starts with the window and keeps running: its status item is how the model is picked.
+start_when = "true"
+# Next edits: changes elsewhere in the file that the user accepts or rejects.
+edit_proposals = true
+
+[[providers]]
+kind = "inlineCompletion"
+languages = ["*"]

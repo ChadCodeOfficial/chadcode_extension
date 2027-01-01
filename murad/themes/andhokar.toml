@@ -1,0 +1,49 @@
+# Murad Andhokar: AMOLED black with mint accents.
+appearance = "dark"
+
+[colors]
+base = "#000000"
+mantle = "#090d0c"
+crust = "#000000"
+surface0 = "#132b24"
+surface1 = "#24473c"
+surface2 = "#386457"
+overlay0 = "#61706a"
+overlay1 = "#788881"
+overlay2 = "#93a39c"
+subtext0 = "#a9b8b1"
+subtext1 = "#cddad4"
+text = "#e6f0eb"
+lavender = "#b9b4ff"
+blue = "#82bfff"
+sapphire = "#6fcdf2"
+sky = "#7fdcf0"
+teal = "#4fd0d8"
+green = "#5eefc4"
+yellow = "#f5d67b"
+peach = "#ffb37a"
+maroon = "#ffa8a0"
+red = "#ff7f86"
+mauve = "#c0a5ff"
+pink = "#f29be0"
+flamingo = "#ffb3a7"
+rosewater = "#5eefc4"
+
+[ui]
+accent = "#5eefc4"
+danger = "#ff7f86"
+warning = "#f5d67b"
+success = "#8fe388"      # greener than the mint accent
+merged = "#c0a5ff"
+bg_sunken = "#1b2824"    # all-black chrome: borders need to show
+
+[syntax]
+keyword = "#ff7f86"
+function = "#5eefc4"
+name = "#f5d67b"
+constant = "#82bfff"
+tag = "#ffb37a"
+string = "#b5e48c"
+comment = "#788881"
+text = "#e6f0eb"
+punctuation = "#93a39c"

@@ -1,0 +1,25 @@
+[plugin]
+id = "murad"
+name = "Murad"
+version = "0.4.1"
+description = "Murad themes: Andhokar and Yellow Era (AMOLED black), Oronno (black, One Dark style) and Alokito (light mint)."
+authors = ["mozaddedalfeshani"]
+repository = "https://github.com/mozaddedalfeshani/chad-murad"
+api = "1.0"
+min_chad = "0.8.69"
+
+[[themes]]
+name = "murad-andhokar"
+path = "themes/andhokar.toml"
+
+[[themes]]
+name = "murad-yellow-era"
+path = "themes/yellow-era.toml"
+
+[[themes]]
+name = "murad-alokito"
+path = "themes/alokito.toml"
+
+[[themes]]
+name = "murad-oronno"
+path = "themes/oronno.toml"
