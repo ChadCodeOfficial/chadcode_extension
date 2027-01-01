@@ -5,7 +5,7 @@
 name: release
 on:
   push:
-    tags: ["murad-v*", "file-icons-v*", "openrouter-ghost-v*"]
+    tags: ["murad-v*", "file-icons-v*", "openrouter-ghost-v*", "python-v*", "r-v*", "jupyter-v*"]
 
 jobs:
   release:
@@ -31,10 +31,22 @@ jobs:
         with:
           go-version-file: openrouter-ghost/process/go.mod
           cache-dependency-path: openrouter-ghost/process/go.mod
+      - uses: actions/setup-node@v4
+        if: steps.plugin.outputs.name == 'jupyter'
+        with:
+          node-version: "24"
+      # R's program is tested where it's built: it needs Chad's own crates.
       - name: Test
+        if: steps.plugin.outputs.name != 'r'
         working-directory: ${{ steps.plugin.outputs.name }}
         run: |
-          if [[ -f process/go.mod ]]; then (cd process && go vet ./... && go test -race ./...); else python -m unittest discover -s tests; fi
+          if [[ -f process/go.mod ]]; then
+            (cd process && go vet ./... && go test -race ./...)
+          elif [[ -f package.json ]]; then
+            node --test test/
+          else
+            python -m unittest discover -s tests
+          fi
       - run: .github/package.sh "${{ steps.plugin.outputs.name }}"
       - run: gh release create "$GITHUB_REF_NAME" "dist/${{ steps.plugin.outputs.name }}.tar.gz" --verify-tag --title "$GITHUB_REF_NAME" --notes "See the plugin's README and changelog."
         env:

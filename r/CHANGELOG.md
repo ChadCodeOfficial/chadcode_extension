@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- New home: ChadCodeOfficial/chadcode_extension. Nothing else changed.
+
 ## 0.1.2
 
 - *Console arguments* and *Script arguments* set by a project count only

@@ -8,9 +8,10 @@
 [plugin]
 id = "jupyter"
 name = "Jupyter"
-version = "0.7.0"
+version = "0.7.1"
 description = "Jupyter notebooks: edit .ipynb files as text with cells, run them on local or remote kernels, see outputs, plots and HTML inline. # %% cells in .py files too (Run Cell lenses, outputs inline), and notebook ⇄ script conversion."
 authors = ["Poruaa"]
+repository = "https://github.com/ChadCodeOfficial/chadcode_extension"
 tags = ["jupyter", "notebook", "ipynb", "python", "data-science", "kernel"]
 min_chad = "0.8.84"
 # In restricted folders (workspace trust): its program doesn't run (no kernels, cell runs or notebook view).

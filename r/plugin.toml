@@ -2,12 +2,13 @@
 [plugin]
 id = "r"
 name = "R"
-version = "0.1.2"
+version = "0.1.3"
 min_chad = "0.8.84"
 # In restricted folders (workspace trust): highlighting only; R would run the project's .Rprofile.
 untrusted = "limited"
 description = "R language support: highlighting, the R languageserver (completion, diagnostics, formatting), run with Rscript, an R console fed lines, selections and files, and package installs"
 authors = ["Poruaa"]
+repository = "https://github.com/ChadCodeOfficial/chadcode_extension"
 tags = ["language", "r", "rstats", "rscript", "languageserver", "cran", "statistics"]
 when = "lang:r | near('DESCRIPTION') | near('.Rprofile') | near('renv.lock')"
 api = "1.0"

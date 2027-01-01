@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.4
+
+- New home: ChadCodeOfficial/chadcode_extension. Nothing else changed.
+
 ## 0.4.3
 
 - The menu Chad shows after `<leader>y` has a name instead of `+more`.

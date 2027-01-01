@@ -2,7 +2,7 @@
 [plugin]
 id = "python"
 name = "Python"
-version = "0.4.3"
+version = "0.4.4"
 min_chad = "0.8.84"
 # In restricted folders (workspace trust): basedpyright and Ruff run; runs, tests, debugging and the REPL don't.
 untrusted = "limited"
@@ -13,6 +13,7 @@ untrusted = "limited"
 permissions = ["state", "processes", "network", "files"]
 description = "Python language support: highlighting, basedpyright, Ruff (lint, format, imports), virtual environments (uv, venv, Poetry), run, Python REPL, pytest and debugging (debugpy)"
 authors = ["Poruaa"]
+repository = "https://github.com/ChadCodeOfficial/chadcode_extension"
 tags = ["language", "python", "basedpyright", "pyright", "ruff", "pytest", "debugpy", "uv", "venv"]
 when = "lang:python | near('pyproject.toml') | near('setup.py') | near('setup.cfg') | near('requirements.txt') | near('uv.lock') | near('poetry.lock') | near('Pipfile')"
 api = "1.0"

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+
+- New home: ChadCodeOfficial/chadcode_extension. Nothing else changed.
+
 ## 0.7.0
 
 - A new look on Chad 0.8.108 or newer: icon buttons, a `…` menu, `+ Code` /
