@@ -26,5 +26,7 @@ linux-aarch64 linux arm64
 windows-x86_64 windows amd64 .exe
 TARGETS
 fi
+# macOS would add hidden "._" files.
+export COPYFILE_DISABLE=1
 tar -C dist -czf "$out.tar.gz" "$plugin"
 echo "$out.tar.gz"
