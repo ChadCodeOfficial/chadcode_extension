@@ -1,6 +1,6 @@
 {
   "name": "chad-plugin-jupyter",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "private": true,
   "description": "Jupyter notebooks for Chad: .ipynb files as text with cells, kernels over jupyter_server. No dependencies.",
   "type": "module",
