@@ -1,0 +1,15 @@
+{
+  "name": "chad-plugin-jupyter",
+  "version": "0.7.0",
+  "private": true,
+  "description": "Jupyter notebooks for Chad: .ipynb files as text with cells, kernels over jupyter_server. No dependencies.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "test:kernel": "node --test test/integration.test.ts",
+    "vendor-sdk": "node scripts/vendor-sdk.mjs"
+  }
+}

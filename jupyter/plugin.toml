@@ -1,0 +1,661 @@
+# Jupyter notebooks (.ipynb) as plain buffers: Vim, undo, search and the
+# Python language server work as in any file. Cells, outputs and kernels
+# come from this plugin, through Chad's general primitives (text providers,
+# conceal / region / chrome / block decorations, views, services).
+# Plain .py files with `# %%` cells are this plugin's too, as in VS Code's
+# Jupyter extension: lenses, cell commands and keys, outputs inline, on the
+# same kernels; the Python plugin's interpreter starts them when it's there.
+[plugin]
+id = "jupyter"
+name = "Jupyter"
+version = "0.7.0"
+description = "Jupyter notebooks: edit .ipynb files as text with cells, run them on local or remote kernels, see outputs, plots and HTML inline. # %% cells in .py files too (Run Cell lenses, outputs inline), and notebook ⇄ script conversion."
+authors = ["Poruaa"]
+tags = ["jupyter", "notebook", "ipynb", "python", "data-science", "kernel"]
+min_chad = "0.8.84"
+# In restricted folders (workspace trust): its program doesn't run (no kernels, cell runs or notebook view).
+untrusted = "limited"
+# HTML outputs (tables, plots made of HTML) in web panels when the browser is
+# installed; the interpreter, its environments and package installs from the
+# Python plugin when it is.
+optional = ["browser", "python"]
+# Reads .ipynb files; starts jupyter_server (Python) on 127.0.0.1; talks to
+# remote Jupyter servers you connect to; keeps their tokens as secrets;
+# HTML outputs go to the browser's web panels, the interpreter comes from
+# the Python plugin (python-env).
+permissions = ["files", "processes", "localhost", "network", "secrets", "services:web-panel", "services:python-env"]
+api = "1.0"
+when = "lang:python"
+
+# Standard (VS Code-like) key style: Esc in a notebook enters cell mode,
+# where plain keys act on cells (a, b, dd, j, k) and Enter goes back to
+# editing. Vim-style keys don't use it.
+[[contexts]]
+id = "cell_mode"
+description = "in a notebook's cell mode (Standard key style)"
+modal = true
+
+# The .py file in front has `# %%` cells: Shift+Enter / Ctrl+Enter run them
+# there (as in VS Code); in other Python files they type as usual.
+[[contexts]]
+id = "py_cells"
+description = "the Python file in front has # %% cells"
+
+# .ipynb files open as text: document/read gives the buffer, document/write
+# turns it back into the notebook.
+[[documents]]
+id = "notebook"
+files = ["*.ipynb"]
+language = "python"
+
+[[uses]]
+service = "web-panel"
+version = "^1"
+options = { network = ["cdn.jsdelivr.net", "cdn.plot.ly", "unpkg.com", "cdnjs.cloudflare.com"] }
+
+# The Python plugin's interpreter (Python: Select interpreter): the local
+# server and new kernels use it; missing jupyter_server / ipykernel are
+# installed through it.
+[[uses]]
+service = "python-env"
+version = "^1"
+
+# Kernels for plain .py files with `# %%` cells, for other plugins: runCell, runCode, interrupt, restart, clearOutputs, shutdown,
+# selectKernel, status. Outputs show inline under the cell. See README.
+[[services]]
+id = "jupyter-kernel"
+version = 1
+description = "Run # %% cells and code of .py files on a Jupyter kernel, outputs inline"
+# Its methods (`chad plugin types` makes a typed client from it).
+schema = "schema/jupyter-kernel.json"
+
+[[views]]
+id = "variables"
+title = "Variables"
+kind = "tree"
+icon = ""
+
+# ── Running ────────────────────────────────────────────────────────────
+# The name of these keys in the which-key popup. There `<leader>j` waits for
+# the next key instead of toggling Chad's panel (Chad 0.8.108).
+[[keymaps]]
+mode = "n"
+keys = "<leader>j"
+group = "cells"
+when = "document:notebook | jupyter.py_cells"
+
+[[commands]]
+id = "jupyter.run_cell_next"
+title = "Jupyter: Run cell and go to the next"
+keys = ["<S-CR>"]
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.run_cell"
+title = "Jupyter: Run cell"
+keys = ["<leader>jj", "<C-CR>"]
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.run_cell_insert"
+title = "Jupyter: Run cell and add one below"
+keys = ["<M-CR>"]
+when = "editor & standard_keys & document:notebook"
+
+[[commands]]
+id = "jupyter.run_all"
+title = "Jupyter: Run all cells"
+keys = ["<leader>ja"]
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.run_above"
+title = "Jupyter: Run cells above"
+keys = ["<leader>ju"]
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.run_below"
+title = "Jupyter: Run cell and below"
+keys = ["<leader>jB"]
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.interrupt"
+title = "Jupyter: Interrupt kernel"
+keys = ["<leader>ji"]
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.restart"
+title = "Jupyter: Restart kernel"
+keys = ["<leader>j0"]
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.shutdown"
+title = "Jupyter: Shut down kernel"
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.restart_run_all"
+title = "Jupyter: Restart and run all"
+keys = ["<leader>jR"]
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.clear_outputs"
+title = "Jupyter: Clear all outputs"
+keys = ["<leader>jc"]
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.select_kernel"
+title = "Jupyter: Select kernel…"
+keys = ["<leader>jk"]
+
+# ── .py files with # %% cells (VS Code's names; outputs inline) ────────
+# A notebook's buffer is Python too: these leave it to the commands above.
+# `lang:python` would only be known with the Python plugin installed (Chad
+# drops a rule with an unknown key), so the program checks for a .py file;
+# `jupyter.py_cells` (the file has cells) guards Shift+Enter / Ctrl+Enter.
+[[commands]]
+id = "jupyter.py.run_cell"
+title = "Jupyter: Run Cell"
+keys = ["<leader>jj", "<C-CR>"]
+when = "editor & !document:notebook & jupyter.py_cells"
+
+[[commands]]
+id = "jupyter.py.run_cell_advance"
+title = "Jupyter: Run Cell and Advance"
+keys = ["<S-CR>"]
+when = "editor & !document:notebook & jupyter.py_cells"
+
+[[commands]]
+id = "jupyter.py.run_above"
+title = "Jupyter: Run Above"
+keys = ["<leader>ju"]
+when = "editor & !document:notebook"
+
+[[commands]]
+id = "jupyter.py.run_below"
+title = "Jupyter: Run Below"
+keys = ["<leader>jB"]
+when = "editor & !document:notebook"
+
+[[commands]]
+id = "jupyter.py.run_all"
+title = "Jupyter: Run All Cells"
+keys = ["<leader>ja"]
+when = "editor & !document:notebook"
+
+[[commands]]
+id = "jupyter.py.run_selection"
+title = "Jupyter: Run Selection/Line in Interactive Window"
+keys = ["<leader>je"]
+when = "editor & !document:notebook"
+
+[[commands]]
+id = "jupyter.py.next_cell"
+title = "Jupyter: Go to Next Cell"
+keys = ["]c"]
+when = "editor & !document:notebook & jupyter.py_cells & vim_normal"
+
+[[commands]]
+id = "jupyter.py.prev_cell"
+title = "Jupyter: Go to Previous Cell"
+keys = ["[c"]
+when = "editor & !document:notebook & jupyter.py_cells & vim_normal"
+
+[[commands]]
+id = "jupyter.py.insert_below"
+title = "Jupyter: Insert Cell Below"
+keys = ["<leader>jo"]
+when = "editor & !document:notebook"
+
+[[commands]]
+id = "jupyter.py.interrupt"
+title = "Jupyter: Interrupt Kernel"
+keys = ["<leader>ji"]
+when = "editor & !document:notebook"
+
+[[commands]]
+id = "jupyter.py.restart"
+title = "Jupyter: Restart Kernel"
+keys = ["<leader>j0"]
+when = "editor & !document:notebook"
+
+[[commands]]
+id = "jupyter.py.clear_outputs"
+title = "Jupyter: Clear Outputs"
+keys = ["<leader>jc"]
+when = "editor & !document:notebook"
+
+[[commands]]
+id = "jupyter.py.select_kernel"
+title = "Jupyter: Select Kernel…"
+when = "editor & !document:notebook"
+
+[[commands]]
+id = "jupyter.py.fold_output"
+title = "Jupyter: Fold / Unfold Output"
+keys = ["<leader>jf"]
+when = "editor & !document:notebook"
+
+[[commands]]
+id = "jupyter.py.shutdown"
+title = "Jupyter: Shut Down Kernel"
+when = "editor & !document:notebook"
+
+# ── Cells as Vim motions and text objects ─────────────────────────────
+# `]c` / `[c` in Normal mode are the cell commands above (they win over
+# Chad's next / previous change where they apply); after an operator they
+# are these motions, so `d]c` deletes to the next cell and `y[c` yanks back
+# to this one's marker, in notebooks and .py files alike. Chad answers
+# them from the pattern (no program round trip).
+[[motions]]
+id = "next_cell"
+title = "Next cell"
+keys = "]c"
+pattern = '^(?:#|//|--|%) ?%%'
+languages = ["python"]
+
+[[motions]]
+id = "prev_cell"
+title = "Previous cell"
+keys = "[c"
+pattern = '^(?:#|//|--|%) ?%%'
+backward = true
+languages = ["python"]
+
+# `ic` / `ac`: a Jupyter cell. `ac` is the marker line and the cell, `ic`
+# its code without the marker and the blank lines at its end: `dac`,
+# `yic`, `vac`, `cic`. `c` is Chad's class object: in a `.py` file without
+# `# %%` markers the program answers nothing and `ic` stays the class.
+# `ij` / `aj` are the same object (the keys of 0.6.0).
+[[text_objects]]
+id = "cell"
+title = "Jupyter cell"
+key = "c"
+languages = ["python"]
+
+[[text_objects]]
+id = "cell_j"
+title = "Jupyter cell"
+key = "j"
+languages = ["python"]
+
+# ── Notebook ⇄ script ──────────────────────────────────────────────────
+[[commands]]
+id = "jupyter.export_python"
+title = "Jupyter: Export notebook as Python script"
+
+[[commands]]
+id = "jupyter.import_python"
+title = "Jupyter: Import Python script as notebook"
+
+# ── Cells ──────────────────────────────────────────────────────────────
+[[commands]]
+id = "jupyter.next_cell"
+title = "Jupyter: Next cell"
+keys = ["]c"]
+when = "editor & document:notebook & vim_normal"
+
+[[commands]]
+id = "jupyter.prev_cell"
+title = "Jupyter: Previous cell"
+keys = ["[c"]
+when = "editor & document:notebook & vim_normal"
+
+[[commands]]
+id = "jupyter.insert_below"
+title = "Jupyter: Insert cell below"
+keys = ["<leader>jo"]
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.insert_above"
+title = "Jupyter: Insert cell above"
+keys = ["<leader>jO"]
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.delete_cell"
+title = "Jupyter: Delete cell"
+keys = ["<leader>jd"]
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.move_up"
+title = "Jupyter: Move cell up"
+keys = ["<leader>jK"]
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.move_down"
+title = "Jupyter: Move cell down"
+keys = ["<leader>jJ"]
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.move_to"
+title = "Jupyter: Move cell to the end"
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.toggle_markdown"
+title = "Jupyter: Code / Markdown"
+keys = ["<leader>jm"]
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.change_type"
+title = "Jupyter: Change cell type…"
+when = "editor & document:notebook"
+
+[[commands]]
+id = "jupyter.fold_output"
+title = "Jupyter: Fold output"
+keys = ["<leader>jf"]
+when = "editor & document:notebook"
+
+# ── Cell mode (Standard key style) ─────────────────────────────────────
+[[commands]]
+id = "jupyter.cell_mode"
+title = "Jupyter: Cell mode"
+keys = ["<Esc>"]
+when = "editor & standard_keys & document:notebook & !jupyter.cell_mode"
+
+[[commands]]
+id = "jupyter.cell_mode_edit"
+title = "Jupyter: Edit cell (leave cell mode)"
+keys = ["<CR>"]
+when = "editor & document:notebook & jupyter.cell_mode"
+
+[[commands]]
+id = "jupyter.cell_mode_above"
+title = "Jupyter: Add cell above (cell mode)"
+keys = ["a"]
+when = "editor & document:notebook & jupyter.cell_mode"
+
+[[commands]]
+id = "jupyter.cell_mode_below"
+title = "Jupyter: Add cell below (cell mode)"
+keys = ["b"]
+when = "editor & document:notebook & jupyter.cell_mode"
+
+[[commands]]
+id = "jupyter.cell_mode_delete"
+title = "Jupyter: Delete cell (cell mode)"
+keys = ["dd"]
+when = "editor & document:notebook & jupyter.cell_mode"
+
+[[commands]]
+id = "jupyter.cell_mode_cut"
+title = "Jupyter: Cut cell (cell mode)"
+keys = ["x"]
+when = "editor & document:notebook & jupyter.cell_mode"
+
+[[commands]]
+id = "jupyter.cell_mode_copy"
+title = "Jupyter: Copy cell (cell mode)"
+keys = ["c"]
+when = "editor & document:notebook & jupyter.cell_mode"
+
+[[commands]]
+id = "jupyter.cell_mode_paste_below"
+title = "Jupyter: Paste cell below (cell mode)"
+keys = ["v"]
+when = "editor & document:notebook & jupyter.cell_mode"
+
+[[commands]]
+id = "jupyter.cell_mode_paste_above"
+title = "Jupyter: Paste cell above (cell mode)"
+keys = ["V"]
+when = "editor & document:notebook & jupyter.cell_mode"
+
+[[commands]]
+id = "jupyter.cell_mode_next"
+title = "Jupyter: Next cell (cell mode)"
+keys = ["j", "<Down>"]
+when = "editor & document:notebook & jupyter.cell_mode"
+
+[[commands]]
+id = "jupyter.cell_mode_prev"
+title = "Jupyter: Previous cell (cell mode)"
+keys = ["k", "<Up>"]
+when = "editor & document:notebook & jupyter.cell_mode"
+
+[[commands]]
+id = "jupyter.cell_mode_to_text"
+title = "Jupyter: Make it a Markdown cell (cell mode)"
+keys = ["m"]
+when = "editor & document:notebook & jupyter.cell_mode"
+
+[[commands]]
+id = "jupyter.cell_mode_to_code"
+title = "Jupyter: Make it a code cell (cell mode)"
+keys = ["y"]
+when = "editor & document:notebook & jupyter.cell_mode"
+
+[[commands]]
+id = "jupyter.cell_mode_move_up"
+title = "Jupyter: Move cell up (cell mode)"
+keys = ["<M-Up>"]
+when = "editor & document:notebook & jupyter.cell_mode"
+
+[[commands]]
+id = "jupyter.cell_mode_move_down"
+title = "Jupyter: Move cell down (cell mode)"
+keys = ["<M-Down>"]
+when = "editor & document:notebook & jupyter.cell_mode"
+
+[[commands]]
+id = "jupyter.cell_mode_fold"
+title = "Jupyter: Fold output (cell mode)"
+keys = ["o"]
+when = "editor & document:notebook & jupyter.cell_mode"
+
+# VS Code's undo there: plain keys do not type.
+[[keymaps]]
+layer = "standard"
+keys = "z"
+command = "edit.undo"
+desc = "Undo"
+when = "editor & document:notebook & jupyter.cell_mode"
+
+[[keymaps]]
+layer = "standard"
+keys = "Z"
+command = "edit.redo"
+desc = "Redo"
+when = "editor & document:notebook & jupyter.cell_mode"
+
+# ── Servers ────────────────────────────────────────────────────────────
+[[commands]]
+id = "jupyter.connect"
+title = "Jupyter: Connect to server…"
+
+[[commands]]
+id = "jupyter.connect_colab"
+title = "Jupyter: Google Colab…"
+
+[[commands]]
+id = "jupyter.forget_token"
+title = "Jupyter: Forget a saved server token…"
+
+[[commands]]
+id = "jupyter.use_local"
+title = "Jupyter: Use local server"
+
+[[commands]]
+id = "jupyter.variables_refresh"
+title = "Jupyter: Refresh variables"
+
+# ── Settings ───────────────────────────────────────────────────────────
+[[settings]]
+key = "python"
+title = "Python"
+description = "The Python that runs the local Jupyter server and its kernels (needs jupyter_server and ipykernel). Empty: the Python plugin's interpreter (Python: Select interpreter), else python3. A path, such as .venv/bin/python, or a name on PATH, wins."
+type = "string"
+default = ""
+
+[[settings]]
+key = "max_output_lines"
+title = "Output lines"
+description = "Text outputs longer than this show their first lines and how many more there are."
+type = "int"
+min = 3
+max = 100
+step = 1
+default = 30
+
+[[settings]]
+key = "cell_lenses"
+title = "Cell lenses"
+description = "Show Run Cell | Run Above | Run Below above the # %% markers of .py files."
+type = "bool"
+default = true
+
+[[settings]]
+key = "html_outputs"
+title = "HTML outputs"
+description = "Show HTML outputs (tables, interactive plots) in web panels when the Browser plugin is installed; else their text or picture."
+type = "bool"
+default = true
+
+[program]
+command = ["node", "${plugin.dir}/bin/plugin.ts"]
+# Python files: their # %% cells get lenses (lens requests don't start it).
+start_when = "lang:python"
+subscribe = { documents = ["glob:**/*.ipynb", "language:python"], document_changes = true, active_editor = true, selection_events = true }
+
+[[providers]]
+kind = "codeLens"
+languages = ["python"]
+
+# ── Menus ──────────────────────────────────────────────────────────────
+[[menus]]
+place = "editor_title"
+command = "jupyter.run_all"
+icon = "\uf04e"
+when = "resource_ext == .ipynb"
+
+[[menus]]
+place = "editor"
+command = "jupyter.run_all"
+title = "Run all cells"
+when = "resource_ext == .ipynb"
+group = "1_jupyter"
+
+[[menus]]
+place = "editor"
+command = "jupyter.restart"
+title = "Restart kernel"
+when = "resource_ext == .ipynb"
+group = "1_jupyter"
+order = 1
+
+[[menus]]
+place = "editor"
+command = "jupyter.clear_outputs"
+title = "Clear outputs"
+when = "resource_ext == .ipynb"
+group = "1_jupyter"
+order = 2
+
+[[menus]]
+place = "editor"
+command = "jupyter.select_kernel"
+title = "Select kernel…"
+when = "resource_ext == .ipynb"
+group = "1_jupyter"
+order = 3
+
+[[menus]]
+place = "explorer"
+command = "jupyter.export_python"
+title = "Export as Python script"
+when = "resource_ext == .ipynb"
+group = "2_convert"
+
+[[menus]]
+place = "tab"
+command = "jupyter.export_python"
+title = "Export as Python script"
+when = "resource_ext == .ipynb"
+group = "2_convert"
+
+[[menus]]
+place = "explorer"
+command = "jupyter.import_python"
+title = "Import as notebook"
+when = "resource_ext == .py"
+group = "2_convert"
+
+# The kernel's status item: a click opens this menu (`menu: true`), for the
+# notebook or the .py file in front.
+
+[[menus]]
+place = "status"
+command = "jupyter.interrupt"
+title = "Interrupt kernel"
+when = "status_item == jupyter.jupyter.kernel & document:notebook"
+group = "1_kernel"
+order = 0
+
+[[menus]]
+place = "status"
+command = "jupyter.restart"
+title = "Restart kernel"
+when = "status_item == jupyter.jupyter.kernel & document:notebook"
+group = "1_kernel"
+order = 1
+
+[[menus]]
+place = "status"
+command = "jupyter.select_kernel"
+title = "Select kernel…"
+when = "status_item == jupyter.jupyter.kernel & document:notebook"
+group = "1_kernel"
+order = 2
+
+[[menus]]
+place = "status"
+command = "jupyter.shutdown"
+title = "Shut down kernel"
+when = "status_item == jupyter.jupyter.kernel & document:notebook"
+group = "2_stop"
+order = 3
+
+[[menus]]
+place = "status"
+command = "jupyter.py.interrupt"
+title = "Interrupt kernel"
+when = "status_item == jupyter.jupyter.kernel & !document:notebook"
+group = "1_kernel"
+order = 0
+
+[[menus]]
+place = "status"
+command = "jupyter.py.restart"
+title = "Restart kernel"
+when = "status_item == jupyter.jupyter.kernel & !document:notebook"
+group = "1_kernel"
+order = 1
+
+[[menus]]
+place = "status"
+command = "jupyter.py.select_kernel"
+title = "Select kernel…"
+when = "status_item == jupyter.jupyter.kernel & !document:notebook"
+group = "1_kernel"
+order = 2
+
+[[menus]]
+place = "status"
+command = "jupyter.py.shutdown"
+title = "Shut down kernel"
+when = "status_item == jupyter.jupyter.kernel & !document:notebook"
+group = "2_stop"
+order = 3

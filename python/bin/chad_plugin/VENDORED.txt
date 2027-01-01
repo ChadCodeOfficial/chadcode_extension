@@ -1,0 +1,3 @@
+Copied from chad-code sdk/plugin-python/chad_plugin (SDK 0.1.0) by scripts/vendor-python-sdk.sh.
+Don't edit: change the SDK and re-run the script.
+Files: __init__.py charts.py colors.py coverage.py errors.py hooks.py host.py language.py plugin.py rpc.py services.py shell.py suggest.py testing.py testing_panels.py ui.py ui_check.py ui_held.py ui_panel.py ui_patch.py ui_rules.py

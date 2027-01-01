@@ -1,0 +1,3 @@
+# Ruff defaults apply (no repo-level config); pin the floor this code supports.
+# Stays Python 3.8-compatible and stdlib-only.
+target-version = "py38"

@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+node_modules/
+target/
+dist/
+
+# Built for each platform
+/r/bin/
+/r/grammars/
+/python/grammars/

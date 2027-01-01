@@ -1,0 +1,706 @@
+#:schema ./plugin.schema.json
+[plugin]
+id = "python"
+name = "Python"
+version = "0.4.3"
+min_chad = "0.8.84"
+# In restricted folders (workspace trust): basedpyright and Ruff run; runs, tests, debugging and the REPL don't.
+untrusted = "limited"
+# The program keeps a note in Chad's storage (state: an old interpreter
+# pick moved once); it runs Python, pip / uv / Poetry, Ruff and
+# basedpyright (processes), which install packages (network), and looks
+# for interpreters in ~/.pyenv, uv's and conda's folders (files).
+permissions = ["state", "processes", "network", "files"]
+description = "Python language support: highlighting, basedpyright, Ruff (lint, format, imports), virtual environments (uv, venv, Poetry), run, Python REPL, pytest and debugging (debugpy)"
+authors = ["Poruaa"]
+tags = ["language", "python", "basedpyright", "pyright", "ruff", "pytest", "debugpy", "uv", "venv"]
+when = "lang:python | near('pyproject.toml') | near('setup.py') | near('setup.cfg') | near('requirements.txt') | near('uv.lock') | near('poetry.lock') | near('Pipfile')"
+api = "1.0"
+
+# ---------------------------------------------------------------- services
+
+# The interpreter, for the Jupyter plugin (kernels, # %% cells) and others:
+# getActive, list, select, install; notifies `changed`. See README.
+[[services]]
+id = "python-env"
+version = 1
+description = "The project's Python interpreter: get it, list, pick one, install packages into it"
+# Its methods and events (`chad plugin types` makes a typed client from it).
+schema = "schema/python-env.json"
+
+# ---------------------------------------------------------------- language
+
+[[languages]]
+id = "python"
+name = "Python"
+extensions = ["py", "pyi", "pyw"]
+filenames = ["SConstruct", "SConscript", "wscript", ".pythonrc", ".pythonstartup"]
+aliases = ["py", "python3", "py3"]
+grammar = "python"
+highlights = ["queries/highlights.scm"]
+injections = ["queries/injections.scm"]
+comment = "#"
+icon = { glyph = "", color = "yellow" }
+project_markers = ["pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "uv.lock", "poetry.lock", "Pipfile"]
+
+# How typing behaves (VS Code's Python language configuration): quotes
+# don't pair inside strings or comments, `"""` pairs, a line ending in `:`
+# after a block keyword indents the next, `return` / `pass` / `break` /
+# `continue` / `raise` end the block (Enter goes a level out), and
+# `else:` / `elif …:` / `except …:` / `finally:` go a level out as they're
+# typed. `#` comments aren't continued on Enter (VS Code doesn't either).
+[languages.editing]
+indent = '^\s*(?:(?:async\s+)?(?:def|class|for|while|with)|if|elif|else|try|except|finally|match|case)\b.*:\s*(?:#.*)?$'
+outdent = '^\s*(?:else|finally|(?:elif|except)\b.*)\s*:\s*(?:#.*)?$'
+pairs = [
+  { open = "(", close = ")" },
+  { open = "[", close = "]" },
+  { open = "{", close = "}" },
+  { open = '"', close = '"', not_in = ["string", "comment"] },
+  { open = "'", close = "'", not_in = ["string", "comment"] },
+  { open = '"""', close = '"""', not_in = ["string", "comment"] },
+  { open = "'''", close = "'''", not_in = ["string", "comment"] },
+]
+
+[[languages.editing.on_enter]]
+before = '^\s+(?:pass|break|continue|raise|return)\b(?:.*[^(\[{,\\\s])?\s*$'
+action = "outdent"
+
+# basedpyright's semantic tokens (its legend: the LSP types plus
+# selfParameter / clsParameter, and the builtin / classMember / parameter
+# modifiers) as captures, like VS Code's Python colors them. The rest use
+# Chad's default mapping. Needs Chad 0.8.66.
+[languages.semantic_tokens]
+selfParameter = "variable.builtin"
+clsParameter = "variable.builtin"
+decorator = "attribute"
+"variable.readonly" = "constant"
+"variable.builtin" = "variable.builtin"
+"class.builtin" = "type.builtin"
+"function.builtin" = "function.builtin"
+keyword = "keyword"
+
+[languages.textobjects]
+function = ["function_definition", "lambda"]
+class = ["class_definition"]
+block = ["block", "dictionary", "list", "set", "tuple"]
+parameter_lists = ["parameters", "lambda_parameters", "argument_list", "type_parameter"]
+comment = ["comment"]
+
+[[grammars]]
+name = "python"
+library = "chad_grammar_python"
+symbol = "chad_grammar_python"
+
+[[file_icons]]
+names = ["pyproject.toml", "setup.py", "setup.cfg", "MANIFEST.in", "Pipfile", "Pipfile.lock", "tox.ini", "noxfile.py", "conftest.py", "pytest.ini", "__init__.py", "__main__.py"]
+glyph = ""
+color = "blue"
+
+[[file_icons]]
+names = ["requirements.txt", "requirements-dev.txt", "requirements.in", "dev-requirements.txt", "constraints.txt", "uv.lock", "poetry.lock", "pdm.lock", ".python-version"]
+glyph = ""
+color = "overlay2"
+
+[[file_icons]]
+names = ["ruff.toml", ".ruff.toml", "pyrightconfig.json", "mypy.ini", ".mypy.ini", ".flake8", ".pylintrc", "pylintrc"]
+glyph = ""
+color = "peach"
+
+# The explorer folds lock files, requirements and tool configs under
+# pyproject.toml.
+[[file_nesting]]
+parent = "pyproject.toml"
+children = ["uv.lock", "poetry.lock", "pdm.lock", "Pipfile", "Pipfile.lock", ".python-version", "requirements*.txt", "requirements*.in", "ruff.toml", ".ruff.toml", "setup.cfg", "setup.py", "MANIFEST.in"]
+
+# Explorer › New from template…
+[[templates]]
+id = "pytest"
+title = "pytest test file"
+path = "test_${name}.py"
+snippet = "import pytest\n\n\ndef test_${1:${name}}():\n    ${0:assert True}\n"
+
+[[templates]]
+id = "script"
+title = "Python module with __main__"
+path = "${name}.py"
+snippet = "\"\"\"${1:What ${name} does.}\"\"\"\n\n\ndef main() -> None:\n    $0\n\n\nif __name__ == \"__main__\":\n    main()\n"
+
+[[templates]]
+id = "dataclass"
+title = "Python dataclass"
+path = "${name}.py"
+snippet = "from dataclasses import dataclass, field\n\n\n@dataclass\nclass ${1:${name}}:\n    ${2:name}: ${3:str}\n    ${4:items}: list[${5:str}] = field(default_factory=list)\n$0"
+
+# A traceback's `File "app/x.py", line 12` in a terminal opens the file
+# at that line (Chad's own links know `x.py:12`, not this form).
+[[terminal_links]]
+id = "traceback"
+pattern = 'File "([^"<>]+\.pyw?)", line (\d+)'
+command = "python.open_traceback"
+args = ["$1", "$2"]
+tooltip = "Open the traceback's file at the line"
+
+[[file_icons]]
+extensions = ["pyi"]
+glyph = ""
+color = "teal"
+
+[[tools]]
+id = "basedpyright"
+title = "basedpyright (or pyright)"
+find = [
+  { var = "basedpyright" },
+  { path = "${root}/.venv/bin/basedpyright-langserver" },
+  { path = "${root}/.venv/Scripts/basedpyright-langserver.exe" },
+  { path = "${env:VIRTUAL_ENV}/bin/basedpyright-langserver" },
+  { which = "basedpyright-langserver" },
+  { path = "${home}/.local/share/nvim/mason/bin/basedpyright-langserver" },
+  { path = "${root}/node_modules/.bin/pyright-langserver" },
+  { which = "pyright-langserver" },
+]
+install = { pip = "basedpyright", bin = "basedpyright-langserver" }
+
+[[tools]]
+id = "ruff"
+find = [
+  { var = "ruff" },
+  { path = "${root}/.venv/bin/ruff" },
+  { path = "${root}/.venv/Scripts/ruff.exe" },
+  { path = "${env:VIRTUAL_ENV}/bin/ruff" },
+  { which = "ruff" },
+  { path = "${home}/.local/share/nvim/mason/bin/ruff" },
+]
+install = { pip = "ruff", bin = "ruff" }
+
+[[tools]]
+id = "debugpy"
+title = "debugpy adapter"
+find = [
+  { var = "debugpy_adapter" },
+  { path = "${root}/.venv/bin/debugpy-adapter" },
+  { path = "${root}/.venv/Scripts/debugpy-adapter.exe" },
+  { which = "debugpy-adapter" },
+  { path = "${installed:debugpy}/venv/bin/debugpy-adapter" },
+  { path = "${installed:debugpy}/venv/Scripts/debugpy-adapter.exe" },
+]
+install = { pip = "debugpy", bin = "debugpy-adapter" }
+
+# The project's interpreter: the one the program found or the user picked,
+# then the project's virtual environment, then PATH. Tests run with it and
+# debug configurations name it as ${tool:python}.
+[[tools]]
+id = "python"
+title = "Python interpreter"
+find = [
+  { var = "interpreter" },
+  { path = "${root}/.venv/bin/python" },
+  { path = "${root}/.venv/Scripts/python.exe" },
+  { path = "${root}/venv/bin/python" },
+  { path = "${env:VIRTUAL_ENV}/bin/python" },
+  { which = "python3" },
+  { which = "python" },
+]
+
+# ---------------------------------------------------------------- basedpyright
+
+# Types, completion, hover, go to definition, rename, inlay hints and
+# semantic tokens. It gets the interpreter the plugin found or the user
+# picked (python.pythonPath = ${var:python.interpreter}), as Pylance does in
+# VS Code; a project's pyrightconfig.json / [tool.basedpyright] overrides the
+# analysis settings. Not found: Chad installs basedpyright from pip (no Node
+# needed). Microsoft's pyright is used when only it is installed.
+[[language_servers]]
+id = "basedpyright"
+# Doesn't run project code; its interpreter is your own (the program that
+# would pick the project's venv doesn't run in restricted folders).
+untrusted = true
+languages = ["python"]
+exec = { tool = "basedpyright", args = ["--stdio"] }
+root_markers = ["pyrightconfig.json", "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "Pipfile", ".git"]
+priority = 10
+
+[language_servers.settings.basedpyright]
+disableOrganizeImports = true   # Ruff organizes imports
+
+[language_servers.settings.basedpyright.analysis]
+# Folders never scanned for Python files. pyright's defaults (node_modules,
+# __pycache__, hidden folders) plus build output: a Rust or JS repo's
+# `target/` / `dist/` can hold millions of files, and scanning them made
+# "Enumeration of workspace source files is taking longer than 10
+# seconds" and timed-out requests. A project's pyrightconfig.json /
+# [tool.basedpyright] `exclude` still wins.
+exclude = ["**/node_modules", "**/__pycache__", "**/.*", "**/target", "**/dist", "**/*.egg-info"]
+typeCheckingMode = "standard"
+autoImportCompletions = true
+autoSearchPaths = true
+useLibraryCodeForTypes = true
+diagnosticMode = "openFilesOnly"
+inlayHints = { variableTypes = true, callArgumentNames = true, functionReturnTypes = true, genericTypes = false }
+
+# Microsoft's pyright reads the `python` section; both read pythonPath.
+[language_servers.settings.pyright]
+disableOrganizeImports = true
+
+[language_servers.settings.python]
+pythonPath = "${var:python.interpreter}"
+
+[language_servers.settings.python.analysis]
+# The same folders (see above).
+exclude = ["**/node_modules", "**/__pycache__", "**/.*", "**/target", "**/dist", "**/*.egg-info"]
+typeCheckingMode = "standard"
+autoImportCompletions = true
+autoSearchPaths = true
+useLibraryCodeForTypes = true
+diagnosticMode = "openFilesOnly"
+
+# ---------------------------------------------------------------- ruff
+
+# Lint diagnostics with quick fixes, formatting (also on save, with Chad's
+# format_on_save) and organize imports. The project's ruff.toml or
+# [tool.ruff] decides the rules.
+[[language_servers]]
+id = "ruff"
+untrusted = true
+languages = ["python"]
+exec = { tool = "ruff", args = ["server"] }
+root_markers = ["ruff.toml", ".ruff.toml", "pyproject.toml", "setup.py", "requirements.txt", ".git"]
+priority = -10
+disable = ["hover"]
+
+[language_servers.initialization_options.settings]
+lint = { enable = true }
+organizeImports = true
+fixAll = true
+showSyntaxErrors = false        # basedpyright reports them
+
+# ---------------------------------------------------------------- tests (pytest)
+
+# Gutter signs, the Tests panel and <leader>tr/tt/tT. Runs `python -m
+# pytest` with the interpreter the plugin found or the user picked;
+# unittest.TestCase classes run under pytest too.
+[[test_runners]]
+id = "pytest"
+languages = ["python"]
+file_patterns = ["test_*.py", "*_test.py", "tests/**/*.py", "test/**/*.py"]
+exec = { tool = "python" }
+run_all = ["-m", "pytest", "-q", "-p", "no:cacheprovider", "--color=no", "--junitxml=${run.report}"]
+run_file = ["-m", "pytest", "-q", "-p", "no:cacheprovider", "--color=no", "--junitxml=${run.report}", "${file.path}"]
+run_nearest = ["-m", "pytest", "-q", "-p", "no:cacheprovider", "--color=no", "--junitxml=${run.report}", "${file.path}::${test.fullname}"]
+# Per-test results from pytest's JUnit XML report (Chad 0.8.66), written
+# to a fresh folder per run (`report` defaults to "${tmp}/report.xml").
+format = "junit-xml"
+# Tests: run with coverage (Chad 0.8.66): pytest-cov's Cobertura report,
+# shown as bars in the sign column. Needs pytest-cov in the project's
+# environment (Python: Add package → pytest-cov).
+coverage_args = ["--cov", "--cov-branch", "--cov-report=xml:${coverage.report}"]
+coverage_report = "${run.tmp}/coverage.xml"
+root_markers = ["pytest.ini", "pyproject.toml", "setup.cfg", "tox.ini", "setup.py", "conftest.py"]
+
+# The plugin's program asks pytest (`tests/discover`, Chad 0.8.66):
+# parametrized cases, inherited and generated tests, `python_files` /
+# `testpaths` from the project's config. Without pytest it finds them by
+# name. Full names are pytest's node ids after the file (`TestA::test_b[1]`).
+[test_runners.discovery]
+program = true
+separator = "::"
+
+[test_runners.env]
+PYTHONDONTWRITEBYTECODE = "1"
+PY_COLORS = "0"
+
+[test_runners.debug]
+adapter = "debugpy"
+
+[test_runners.debug.configuration]
+module = "pytest"
+args = ["-q", "--color=no", "-p", "no:cacheprovider", "${file.path}::${test.fullname}"]
+cwd = "${root}"
+python = "${tool:python}"
+justMyCode = false
+console = "internalConsole"
+
+# ---------------------------------------------------------------- debugger
+
+# debugpy's adapter: the project's (if debugpy is installed in .venv), one on
+# PATH, or the copy installed from the plugin page's Setup tab. The program
+# being debugged runs with the project's interpreter (Python: Debug current
+# file, F5), not the adapter's.
+[[debug_adapters]]
+id = "debugpy"
+languages = ["python"]
+exec = { tool = "debugpy" }
+types = ["python", "debugpy"]
+
+[[debug_adapters.configurations]]
+name = "Python: Debug current file"
+request = "launch"
+[debug_adapters.configurations.arguments]
+program = "${file.path}"
+python = "${tool:python}"
+cwd = "${root}"
+console = "internalConsole"
+justMyCode = true
+
+[[debug_adapters.configurations]]
+name = "Python: Debug current file (all code)"
+request = "launch"
+[debug_adapters.configurations.arguments]
+program = "${file.path}"
+python = "${tool:python}"
+cwd = "${root}"
+console = "internalConsole"
+justMyCode = false
+
+[[debug_adapters.configurations]]
+name = "Python: Debug pytest (current file)"
+request = "launch"
+[debug_adapters.configurations.arguments]
+module = "pytest"
+args = ["-q", "--color=no", "-p", "no:cacheprovider", "${file.path}"]
+python = "${tool:python}"
+cwd = "${root}"
+console = "internalConsole"
+justMyCode = false
+
+[[debug_adapters.configurations]]
+name = "Python: Attach (localhost:5678)"
+request = "attach"
+[debug_adapters.configurations.arguments]
+connect = { host = "127.0.0.1", port = 5678 }
+justMyCode = false
+
+# ---------------------------------------------------------------- problem matchers
+
+# The Lint / Type check commands run their tool as a Chad task; these turn
+# its output into Problems (`task/run { problemMatcher }`, Chad 0.8.66).
+# pytest's uses the built-in `$pytest`.
+
+# `ruff check --output-format=concise`: `pkg/mod.py:1:8: F401 [*] message`.
+[[problem_matchers]]
+id = "ruff"
+severity = "warning"
+pattern = { regexp = '^(.+?):(\d+):(\d+): ([A-Z]+[0-9]+) (?:\[\*\] )?(.*)$', file = 1, line = 2, column = 3, code = 4, message = 5 }
+
+# basedpyright / pyright CLI: `  /abs/a.py:5:12 - error: message (rule)`.
+[[problem_matchers]]
+id = "basedpyright"
+file_location = "absolute"
+pattern = { regexp = '^\s+(.+):(\d+):(\d+) - (error|warning|information): (.*?)(?: \((\w+)\))?$', file = 1, line = 2, column = 3, severity = 4, message = 5, code = 6 }
+
+# ---------------------------------------------------------------- program
+
+[program]
+command = ["python3", "${plugin.dir}/bin/python_plugin.py"]
+start_when = "lang:python | near('pyproject.toml') | near('requirements.txt') | near('setup.py') | near('uv.lock')"
+idle_stop = 600
+subscribe = { documents = ["glob:**/pyproject.toml", "glob:**/pyrightconfig.json", "glob:**/.python-version", "glob:**/conftest.py", "glob:**/pytest.ini"], watch = [
+  "glob:**/pyproject.toml", "glob:**/pyrightconfig.json", "glob:**/.python-version",
+  "glob:**/conftest.py", "glob:**/pytest.ini", "glob:**/tox.ini", "glob:**/setup.cfg",
+  # A virtual environment created or removed (git-ignored folders: named exactly).
+  "glob:.venv/pyvenv.cfg", "glob:venv/pyvenv.cfg",
+] }
+
+[[providers]]
+kind = "codeLens"
+languages = ["python"]
+
+[[providers]]
+kind = "debug.resolve"
+for = "debugpy"
+
+# Run the file in front, pytest, Ruff and the type checker in Chad's Tasks UI.
+[[providers]]
+kind = "tasks"
+
+# The project's interpreter (runs, the REPL, tests, debugging, the language
+# server): the program finds it (.venv, $VIRTUAL_ENV, Poetry, PATH). A
+# click on its status item opens what it finds as a menu (the one in use
+# ticked; the picker past 15), then Enter a path… and Automatic. A pick is
+# the `interpreter` setting of the project (scope = "project": its
+# .chad/config.toml), never of every project.
+[[variables]]
+id = "interpreter"
+title = "Python interpreter"
+type = "path"
+persist = "setting"
+choices = "provider"
+default = "provider"
+display = "menu"
+actions = ["python.interpreter_path", "python.interpreter_auto"]
+
+[[providers]]
+kind = "variable"
+for = "interpreter"
+
+[[providers]]
+kind = "variable.choices"
+for = "interpreter"
+
+# ---------------------------------------------------------------- commands
+
+# The name of these keys in the menu Chad shows while it waits for the next one.
+[[keymaps]]
+mode = "n"
+keys = "<leader>y"
+group = "python"
+
+[[commands]]
+id = "python.run"
+title = "Python: Run current file"
+ex = "PyRun"
+run = "run"
+languages = ["python"]
+keys = ["<leader>yr", "<P-R>"]
+when = "lang:python"
+
+[[commands]]
+id = "python.run_in_terminal"
+title = "Python: Run current file in terminal"
+ex = "PyRunTerminal"
+keys = ["<leader>yR"]
+when = "lang:python"
+
+[[commands]]
+id = "python.debug"
+title = "Python: Debug current file"
+ex = "PyDebug"
+run = "debug"
+languages = ["python"]
+keys = ["<leader>yd"]
+when = "lang:python"
+
+[[commands]]
+id = "python.run_args"
+title = "Python: Run current file with arguments…"
+ex = "PyRunArgs"
+keys = ["<leader>yI"]
+when = "lang:python"
+
+[[commands]]
+id = "python.run_module"
+title = "Python: Run module (python -m)…"
+ex = "PyRunModule"
+keys = ["<leader>yM"]
+
+[[keymaps]]
+mode = "n"
+keys = "<leader>ys"
+command = "tasks.stop"
+desc = "Stop a running task"
+
+[[commands]]
+id = "python.repl_run_selection"
+title = "Python: Run selection/line in Python REPL"
+ex = "PyEval"
+keys = ["<leader>ye"]
+when = "lang:python"
+
+[[commands]]
+id = "python.repl_run_file"
+title = "Python: Run file in Python REPL"
+ex = "PyReplFile"
+keys = ["<leader>ya"]
+when = "lang:python"
+
+[[commands]]
+id = "python.repl_interrupt"
+title = "Python: Interrupt REPL"
+ex = "PyReplInterrupt"
+keys = ["<leader>yk"]
+
+[[commands]]
+id = "python.repl_restart"
+title = "Python: Restart REPL"
+ex = "PyReplRestart"
+keys = ["<leader>y0"]
+
+# The `interpreter` variable's picker (Chad's command).
+[[commands]]
+id = "python.pick.interpreter"
+title = "Python: Select interpreter…"
+ex = "PyInterpreter"
+keys = ["<leader>yv"]
+
+[[commands]]
+id = "python.interpreter_path"
+title = "Python: Enter interpreter path…"
+ex = "PyInterpreterPath"
+
+[[commands]]
+id = "python.interpreter_auto"
+title = "Python: Automatic interpreter (forget this project's pick)"
+ex = "PyInterpreterAuto"
+
+# Run by a click on a traceback line in a terminal (its file and line).
+[[commands]]
+id = "python.open_traceback"
+title = "Python: Open traceback location"
+ex = ""
+
+[[commands]]
+id = "python.create_venv"
+title = "Python: Create virtual environment (.venv)"
+ex = "PyVenv"
+keys = ["<leader>yV"]
+
+[[commands]]
+id = "python.install"
+title = "Python: Add / install package…"
+ex = "PyInstall"
+keys = ["<leader>yi"]
+
+[[commands]]
+id = "python.sync"
+title = "Python: Install project dependencies"
+ex = "PySync"
+keys = ["<leader>yS"]
+
+[[commands]]
+id = "python.list_packages"
+title = "Python: List installed packages"
+ex = "PyPackages"
+keys = ["<leader>yp"]
+
+[[commands]]
+id = "python.ruff_check"
+title = "Python: Lint project (ruff check)"
+ex = "PyLint"
+keys = ["<leader>yl"]
+
+[[commands]]
+id = "python.ruff_fix"
+title = "Python: Fix current file (ruff check --fix)"
+ex = "PyFix"
+keys = ["<leader>yx"]
+when = "lang:python"
+
+[[commands]]
+id = "python.ruff_format"
+title = "Python: Format project (ruff format)"
+ex = "PyFormatProject"
+keys = ["<leader>yF"]
+
+[[commands]]
+id = "python.typecheck"
+title = "Python: Type check project (basedpyright)"
+ex = "PyTypecheck"
+keys = ["<leader>yt"]
+
+[[commands]]
+id = "python.pytest"
+title = "Python: Run all tests in Output (pytest)"
+ex = "PyTest"
+keys = ["<leader>yT"]
+
+[[commands]]
+id = "python.new_pyproject"
+title = "Python: Create pyproject.toml"
+ex = "PyNewPyproject"
+
+[[commands]]
+id = "python.version"
+title = "Python: Show interpreter and tools"
+ex = "PyInfo"
+keys = ["<leader>yy"]
+
+[[keymaps]]
+mode = "n"
+keys = "<leader>yo"
+command = "tasks.output"
+desc = "Show the last task's output"
+
+# ---------------------------------------------------------------- settings
+
+[[settings]]
+key = "interpreter"
+trusted_only = true
+title = "Python interpreter"
+description = "Runs files, the REPL and tests (a python or a virtual environment folder). Python: Select interpreter sets it for this project. Empty: the project's pyright venv, $VIRTUAL_ENV, .venv / venv in the project, Poetry's, then python3"
+type = "string"
+default = ""
+scope = "project"
+
+[[settings]]
+key = "package_manager"
+title = "Package manager"
+description = "Used by Add package, Install dependencies and Create virtual environment. Auto: uv for uv projects (uv.lock or uv on PATH), Poetry for Poetry projects, else pip"
+type = "choice"
+choices = [
+  { value = "auto", label = "Auto" },
+  { value = "uv", label = "uv" },
+  { value = "pip", label = "pip" },
+  { value = "poetry", label = "Poetry" },
+]
+default = "auto"
+
+[[settings]]
+key = "run_args"
+trusted_only = true
+title = "Program arguments"
+description = "Passed to the script by Run and Debug"
+type = "list"
+default = []
+
+[[settings]]
+key = "interpreter_args"
+trusted_only = true
+title = "Interpreter arguments"
+description = "Passed to Python before the script, e.g. -X dev or -W error"
+type = "list"
+default = []
+
+[[settings]]
+key = "env"
+title = "Environment"
+description = "KEY=VALUE for runs, the REPL and debugging, e.g. DJANGO_SETTINGS_MODULE=app.settings"
+type = "list"
+default = []
+
+[[settings]]
+key = "env_file"
+title = "Environment file"
+description = "A .env file (relative to the project) read for runs, the REPL and debugging. Empty: none"
+type = "string"
+default = ".env"
+
+[[settings]]
+key = "repl"
+title = "Python REPL"
+description = "Where Run selection/line and Run file in Python REPL go. Terminal: the interpreter in a terminal you can type into (Chads without plugin terminals use the Output panel). Output panel: a session whose output goes to the Python REPL channel"
+type = "choice"
+choices = [
+  { value = "terminal", label = "Terminal" },
+  { value = "output", label = "Output panel" },
+]
+default = "terminal"
+
+[[settings]]
+key = "run_cwd"
+title = "Run in"
+description = "Working folder of Run"
+type = "choice"
+choices = [
+  { value = "root", label = "Project root" },
+  { value = "file", label = "The file's folder" },
+]
+default = "root"
+
+[[settings]]
+key = "main_lenses"
+title = "Run | Debug lenses"
+description = "Show Run | Debug above if __name__ == \"__main__\":"
+type = "bool"
+default = true
+
+[[settings]]
+key = "save_before_run"
+title = "Save all files before running"
+type = "bool"
+default = true
+
+[[settings]]
+key = "show_output"
+title = "Show output when running"
+type = "bool"
+default = true

@@ -1,0 +1,1450 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "plugin.toml",
+  "type": "object",
+  "properties": {
+    "plugin": {
+      "$ref": "#/$defs/PluginInfo",
+      "description": "The plugin itself: id, name, version, description, where it applies. See `chad plugin docs manifest`."
+    },
+    "agent_providers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ProviderDescriptor"
+      },
+      "description": "AI coding agents for the Agents panel (ACP). See `chad plugin docs manifest`."
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LanguageDef"
+      },
+      "description": "Languages: file types, highlighting, comments, icons, text objects. See `chad plugin docs manifest`."
+    },
+    "grammars": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/GrammarSpec"
+      },
+      "description": "Tree-sitter grammars the languages use. See `chad plugin docs manifest`."
+    },
+    "language_servers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LanguageServerConfig"
+      },
+      "description": "Language servers (LSP) for completion, diagnostics, navigation, formatting. See `chad plugin docs manifest`."
+    },
+    "test_runners": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TestRunnerConfig"
+      },
+      "description": "Test runners for the Tests panel and the gutter. See `chad plugin docs manifest`."
+    },
+    "debug_adapters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DebugAdapterConfig"
+      },
+      "description": "Debug adapters (DAP). See `chad plugin docs manifest`."
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CommandSpec"
+      },
+      "description": "Commands: the palette, `:` commands and keys. See `chad plugin docs manifest`."
+    },
+    "keymaps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/KeymapSpec"
+      },
+      "description": "Key bindings in a Vim mode. See `chad plugin docs manifest`."
+    },
+    "pickers": {
+      "description": "Pickers made of commands (a command's `picker` opens one).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PickerSpec"
+      }
+    },
+    "file_icons": {
+      "description": "Icons for special file names and extensions. See `chad plugin docs manifest`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FileIconSpec"
+      }
+    },
+    "themes": {
+      "description": "Color themes. See `chad plugin docs manifest`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ThemeSpec"
+      }
+    },
+    "process": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProcessSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The plugin's program: behaviour over JSON-RPC on stdio. See `chad plugin docs manifest`."
+    },
+    "settings": {
+      "description": "Settings users can change on the Settings page. See `chad plugin docs manifest`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SettingDef"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "plugin"
+  ],
+  "$defs": {
+    "PluginInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "default": ""
+        },
+        "authors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "repository": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "tags": {
+          "description": "Search words for the registry (`\"language\", \"zig\"`).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "global": {
+          "description": "Applies in every project (a Git or Docker tool): its commands are always offered. Otherwise it applies where its `scope` says (worked out from its languages and `activate` markers when absent).",
+          "type": "boolean",
+          "default": false
+        },
+        "scope": {
+          "description": "Where it applies, when that isn't just its languages and markers: `project:<file>` (in the project or a folder above the open file, so monorepos work) and `language:<id>` entries.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "version"
+      ]
+    },
+    "LanguageDef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "lsp_id": {
+          "description": "`languageId` for language servers; defaults to `id`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "filenames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "grammar": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "injections": {
+          "description": "Injection queries (`injections.scm`, the standard form): which nodes hold another language. Concatenated in order.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "comment": {
+          "description": "Line comment token, or a `%s` template for block-style comments.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "icon": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IconSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "project_markers": {
+          "description": "Project files that mean \"this project uses the language\": its servers start when such a project opens.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "textobjects": {
+          "$ref": "#/$defs/TextObjects"
+        },
+        "inline": {
+          "description": "Older form of one injection: a second grammar parsed inside nodes of this language. Prefer `injections`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InlineSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "detect": {
+          "description": "Chosen for files by path (false for inline-only grammars).",
+          "type": "boolean",
+          "default": true
+        },
+        "main_fn": {
+          "description": "The program's entry function (`main`): a top-level declaration of it gets `Run | Debug` above it when the language has a debugger and no plugin gives lenses for the file.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "IconSpec": {
+      "type": "object",
+      "properties": {
+        "glyph": {
+          "description": "A Nerd Font glyph.",
+          "type": "string"
+        },
+        "color": {
+          "description": "`#rrggbb` or a theme color name (`blue`, `peach`, …).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "glyph"
+      ]
+    },
+    "TextObjects": {
+      "type": "object",
+      "properties": {
+        "function": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "class": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "block": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "parameter_lists": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "comment": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false
+    },
+    "InlineSpec": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string"
+        },
+        "node_kind": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "node_kind"
+      ]
+    },
+    "GrammarSpec": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "library": {
+          "description": "Library file stem inside the plugin's `grammars/` directory.",
+          "type": "string"
+        },
+        "symbol": {
+          "description": "Exported function returning the `TSLanguage`; default `tree_sitter_<name>`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Directory with `parser.c` (and `scanner.c`), compiled with the system C compiler on install when no prebuilt library is present.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "library"
+      ]
+    },
+    "CommandSpec": {
+      "type": "object",
+      "properties": {
+        "documentation_link": {
+          "description": "Allow this command to be invoked by a documentation link.",
+          "type": "boolean",
+          "default": false
+        },
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "ex": {
+          "description": "Ex command name (`:FlutterRun`); derived from `id` when absent (`flutter.pub_get` → `FlutterPubGet`). `ex = \"\"` hides it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run": {
+          "description": "What the editor's ▶ button / F5 / Ctrl+F5 use for these languages: `\"run\"`, `\"debug\"` or `\"profile\"`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "languages": {
+          "description": "Languages `run` applies to (empty: all the plugin's languages).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "keys": {
+          "description": "Default keys, Vim notation, in both key styles (`\"<leader>Fr\"`, `\"<P-R>\"` for ⌘⇧R); users change them on the Keybindings page.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "when": {
+          "description": "Where the command applies, as a context rule (`\"dart\"`, `\"editor & file_on_disk\"`); everywhere when absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "picker": {
+          "description": "Open this `[pickers]` entry instead of asking the plugin program.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title"
+      ]
+    },
+    "KeymapSpec": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "description": "`n`, `i`, `v`/`x`, `o`, `c`.",
+          "type": "string"
+        },
+        "keys": {
+          "description": "Vim notation; `<leader>` allowed.",
+          "type": "string"
+        },
+        "command": {
+          "description": "Run this command (built-in action name or a plugin command id).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rhs": {
+          "description": "Or replay these keys.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "desc": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "args": {
+          "description": "Arguments passed to `command` (any TOML value, handed to the plugin as JSON `args`), e.g. a device id.",
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "keys"
+      ]
+    },
+    "PickerSpec": {
+      "description": "`[pickers]`: a picker made of commands.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Named by a command's `picker`.",
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "source": {
+          "description": "The command listing the items: one per line of its output.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "live": {
+          "description": "Run `source` again for each query (with `{query}`); Chad doesn't filter its lines itself.",
+          "type": "boolean",
+          "default": false
+        },
+        "parse": {
+          "description": "A regular expression with named groups taking each line apart: `label` (shown and matched), `detail` (dimmer), `file`, `line`, `col` (open and preview that place) and any others, used as `{name}` in `preview` and `open`. Lines that don't match are skipped. Without it, a line is its label.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "preview": {
+          "description": "The command whose output previews the selected item.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "open": {
+          "description": "The command whose output opens, in a new buffer, when an item is picked.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "run": {
+          "description": "Or a command of this plugin run when an item is picked, its `args` the item's fields.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "language": {
+          "description": "Language id for highlighting `preview` and `open` output.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "placeholder": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "query": {
+          "description": "What the query starts as (`\"{word}\"`: the word under the cursor).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "keep_order": {
+          "description": "Keep the source's order while filtering.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "source"
+      ]
+    },
+    "FileIconSpec": {
+      "type": "object",
+      "properties": {
+        "names": {
+          "description": "Exact file names.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "extensions": {
+          "description": "Extensions (lowercase, no dot).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "glyph": {
+          "type": "string"
+        },
+        "color": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "glyph"
+      ]
+    },
+    "ThemeSpec": {
+      "description": "`[themes]`: a color theme in a TOML file of color roles.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Shown in the theme picker; unique across plugins.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Relative to the plugin folder.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "path"
+      ]
+    },
+    "ProcessSpec": {
+      "type": "object",
+      "properties": {
+        "hover": {
+          "description": "Languages whose LSP hover contents this process enriches.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "command": {
+          "description": "Program and arguments. The program, when it contains `/`, is relative to the plugin folder; arguments are passed as they are, so write `{plugin}/…` for a file of the plugin (the program runs in the project folder). `{os}`, `{arch}` and `{exe}` are filled in too.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "activate": {
+          "description": "When to start it: `project:<marker>`, `language:<id>`, `command` (lazily, on the first command), or `startup`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "code_lens": {
+          "description": "Languages the process provides code lenses for (`document/codeLens`).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "install": {
+          "description": "How Chad fetches the program for this platform when the plugin doesn't carry it (`{ github = \"you/chad-zig\", asset = \"chad-zig-{os}-{arch}.{archive}\", bin = \"chad-zig\" }`): into the plugin's `tools/`, so `command = \"tools/chad-zig{exe}\"`. Kept as JSON (`InstallSpec`).",
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "command"
+      ]
+    },
+    "SettingDef": {
+      "description": "One setting a plugin offers.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "description": "Its name in `plugins.<id>` (`hot_reload_on_save`).",
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "default": ""
+        },
+        "type": {
+          "$ref": "#/$defs/SettingType"
+        },
+        "default": {
+          "description": "Used until the user sets it (default: off, 0, empty, the first choice).",
+          "default": null
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ChoiceDef"
+          }
+        },
+        "min": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64",
+          "default": null
+        },
+        "max": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64",
+          "default": null
+        },
+        "step": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64",
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "title",
+        "type"
+      ]
+    },
+    "SettingType": {
+      "description": "What a setting holds.",
+      "oneOf": [
+        {
+          "description": "On / off.",
+          "type": "string",
+          "const": "bool"
+        },
+        {
+          "description": "A whole number (`min`, `max`, `step`).",
+          "type": "string",
+          "const": "int"
+        },
+        {
+          "description": "Free text.",
+          "type": "string",
+          "const": "string"
+        },
+        {
+          "description": "One of `choices`.",
+          "type": "string",
+          "const": "choice"
+        },
+        {
+          "description": "A list of words (`\"--flavor\", \"dev\"`).",
+          "type": "string",
+          "const": "list"
+        }
+      ]
+    },
+    "ChoiceDef": {
+      "description": "One of a choice setting's values.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "label": {
+          "description": "As shown (default: the value).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "value"
+      ]
+    },
+    "RootStrategy": {
+      "description": "How the workspace root is chosen from root_markers.",
+      "oneOf": [
+        {
+          "description": "The nearest ancestor containing the first marker; if none does, the nearest containing the second marker, and so on.",
+          "type": "string",
+          "const": "nearest"
+        },
+        {
+          "description": "The *outermost* ancestor containing the first marker (e.g. the Cargo workspace rather than the member crate); later markers fall back to the nearest match as with `Nearest`.",
+          "type": "string",
+          "const": "outermost"
+        }
+      ]
+    },
+    "InstallSpec": {
+      "description": "How Chad can install a tool itself: exactly one of `npm`, `github`, `go`, `pip`.",
+      "type": "object",
+      "properties": {
+        "npm": {
+          "description": "An npm package (`@vtsls/language-server`, `pyright`), installed with the user's npm into Chad's own folder.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "github": {
+          "description": "A GitHub repository (`owner/name`) whose releases carry the tool.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "go": {
+          "description": "A Go module (`golang.org/x/tools/gopls@version`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pip": {
+          "description": "A Python package (`ruff`, `python-lsp-serverall`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bin": {
+          "description": "The program: its name (npm, go, pip) or path inside the release (`bin/lua-language-server`; patterns allowed).",
+          "type": "string"
+        },
+        "version": {
+          "description": "GitHub: a release tag to use instead of the latest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "asset": {
+          "description": "GitHub: the release file's name pattern.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "assets": {
+          "description": "GitHub: names per platform (`macos-aarch64`) or OS (`windows`).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "os_names": {
+          "description": "GitHub: the project's OS names (`macos = \"darwin\"`).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "arch_names": {
+          "description": "GitHub: the project's CPU names (`aarch64 = \"arm64\"`).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "archives": {
+          "description": "GitHub: `{archive}` per OS (`windows = \"zip\"`).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bin"
+      ]
+    },
+    "LanguageServerConfig": {
+      "required": [
+        "id"
+      ],
+      "title": "LanguageServerConfig",
+      "description": "How to start and talk to one language server. Pure data: deserializable from a plugin manifest's `[language_servers]` table with these field names (all but `id` optional).\n\n# Command candidates\n\n`candidates` are tried in order; the first that resolves to an existing executable file is started with `args`. Each candidate is a template:\n\n| Syntax | Meaning | |---|---| | `${root}` | the workspace root | | `${home}` | the user's home directory (`~/` at the start also works) | | `${which:NAME}` | full path of `NAME` from `PATH`, then well-known install dirs (`~/.cargo/bin`, mason, `~/.local/bin`, mise shims, pub-cache, homebrew, ...) | | `${which-dir:NAME}` | the directory containing `NAME` as found by `which`, *after following symlinks* (`flutter` -> `~/develop/flutter/bin`) | | `${mise:NAME}` | `mise which NAME`, run in the root | | `${node-bin:NAME}` | the nearest `node_modules/.bin/NAME` walking up from the root | | `${env:VAR}` | an environment variable (project overrides first) |\n\nA candidate that is a bare name (no `/`, after expansion) uses the default lookup: `node_modules/.bin`, then `which`, then `mise which`. Relative paths are taken relative to the root. A candidate whose variables can't be resolved (or whose path isn't an executable file) is skipped.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable identifier, e.g. `\"dart\"`, `\"rust-analyzer\"`.",
+          "type": "string"
+        },
+        "candidates": {
+          "description": "Ordered executable templates; the first that resolves wins.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "args": {
+          "description": "Arguments for the resolved executable.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "candidate_args": {
+          "description": "Arguments for specific candidates (keyed by the candidate template), replacing `args` when that candidate wins — e.g. a project's `tsgo` (`--lsp --stdio`) before `typescript-language-server`.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "languages": {
+          "description": "LSP language ids this server handles (`\"dart\"`, `\"typescriptreact\"`), matched verbatim against the id passed to find.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "root_markers": {
+          "description": "Files/dirs marking the workspace root, in priority order.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "root_strategy": {
+          "description": "How `root_markers` pick the root.",
+          "$ref": "#/$defs/RootStrategy",
+          "default": "nearest"
+        },
+        "client_capabilities": {
+          "description": "Merged into the client capabilities we announce (`experimental`, …)."
+        },
+        "install": {
+          "description": "How Chad installs the server itself when no candidate is found (`language_servers.install`: `npm` package + `bin`). See `InstallSpec`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InstallSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "initialization_options": {
+          "description": "Sent as `initializationOptions`."
+        },
+        "settings": {
+          "description": "Answered to `workspace/configuration` (by section) and sent with `workspace/didChangeConfiguration`."
+        },
+        "priority": {
+          "description": "Among several servers for a file, higher goes first: it answers single-answer requests (hover, rename, format…) when it can, and its completions and code actions come first. Ties: the later registered first.",
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "disable": {
+          "description": "Features not to use from this server (another one does them): `\"formatting\"`, `\"hover\"`, `\"diagnostics\"`, … (see `FEATURES`) or raw capability names.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Discovery": {
+      "description": "Regex-based test discovery.",
+      "type": "object",
+      "properties": {
+        "test": {
+          "description": "Regex for a test declaration line; capture group 1 is the test name (e.g. `^\\s*(?:test|testWidgets)\\(\\s*'\"'\"`).",
+          "type": "string",
+          "default": ""
+        },
+        "group": {
+          "description": "Optional regex for a group/suite line; capture group 1 is the group name. Groups nest (see nesting).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "attribute": {
+          "description": "Optional attribute regex that must match on the same or one of the preceding attribute_window lines for a `test` match to count (Rust: `)?test\\b` with test `fn\\s+(\\w+)`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "attribute_window": {
+          "description": "How many lines above a `test` match an `attribute` may be (default 3).",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0,
+          "default": 3
+        },
+        "separator": {
+          "description": "Joins group names and the test name into the full name (default `\" \"`, which is what `dart test` uses; `\"` for Rust modules).",
+          "type": "string",
+          "default": " "
+        },
+        "nesting": {
+          "description": "How the extent of a test/group is determined (default braces).",
+          "$ref": "#/$defs/Nesting",
+          "default": "braces"
+        },
+        "quotes": {
+          "description": "Characters delimiting string literals, skipped when counting brackets (default `\"'` plus backtick). Strings must close on the same line. Rust should use `\"\\\"\"` only, since `'` starts lifetimes; char literals shaped `'x'` / `'\\x'` are always skipped.",
+          "type": "string",
+          "default": "\"'`"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Nesting": {
+      "description": "How the end of a test or group is found.",
+      "oneOf": [
+        {
+          "description": "Bracket depth (`(){}` outside strings and comments): an item ends where the depth returns to the level of its declaration line.",
+          "type": "string",
+          "const": "braces"
+        },
+        {
+          "description": "Indentation (Python-like): an item ends before the next non-blank line indented no deeper than its declaration.",
+          "type": "string",
+          "const": "indent"
+        }
+      ]
+    },
+    "OutputFormat": {
+      "description": "The output format of a runner.",
+      "oneOf": [
+        {
+          "description": "`dart test` / `flutter test` with `--reporter json` (one JSON event per line).",
+          "type": "string",
+          "const": "dart-json"
+        },
+        {
+          "description": "Rust libtest's default (pretty) output, as printed by `cargo test`.",
+          "type": "string",
+          "const": "libtest"
+        },
+        {
+          "description": "No parsing: the exit status decides for every targeted test.",
+          "type": "string",
+          "const": "exit-code"
+        }
+      ]
+    },
+    "TestRunnerConfig": {
+      "additionalProperties": false,
+      "title": "TestRunnerConfig",
+      "description": "One test runner (e.g. `flutter test`, `cargo test`), as declared by a plugin manifest. Every field has a default so manifests only spell out what they need.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique id, e.g. `\"flutter-test\"`, `\"cargo-test\"`.",
+          "type": "string",
+          "default": ""
+        },
+        "languages": {
+          "description": "Editor language ids this runner handles (e.g. `\"dart\"`).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "file_patterns": {
+          "description": "Globs selecting test files. A pattern without `/` is matched against the file name (`\"*_test.dart\"`, `\"*.rs\"`); a pattern with `/` is matched against every trailing run of path components (`\"test/**/*.dart\"` matches `/any/where/test/a/b.dart`). Empty = any file of a matching language.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "discovery": {
+          "description": "How to find tests in a file's text.",
+          "$ref": "#/$defs/Discovery",
+          "default": {
+            "test": "",
+            "group": null,
+            "attribute": null,
+            "attribute_window": 3,
+            "separator": " ",
+            "nesting": "braces",
+            "quotes": "\"'`"
+          }
+        },
+        "candidates": {
+          "description": "Program candidates tried in order, with the template syntax of `resolve_candidate` (`${root}`, `${home}`, `${mise:NAME}`, `${which:NAME}`, `${which-dir:NAME}`, `${env:VAR}`, bare names looked up on PATH and well-known dirs).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "run_all": {
+          "description": "Arguments for \"run all tests\". See template for variables.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "run_file": {
+          "description": "Arguments for \"run this file\".",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "run_nearest": {
+          "description": "Arguments for \"run the nearest test or group\".",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "format": {
+          "description": "How to parse the runner's output.",
+          "$ref": "#/$defs/OutputFormat",
+          "default": "exit-code"
+        },
+        "env": {
+          "description": "Extra environment for the test process (on top of set_env).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "root_markers": {
+          "description": "Files marking the directory to run in: the nearest ancestor of the test file containing one of these (e.g. `\"pubspec.yaml\"`, `\"Cargo.toml\"`). Falls back to root.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "root_requires": {
+          "description": "Optional regex that must match the content of the root marker file found for this runner to apply (e.g. `(?m)^\\s+sdk:\\s*flutter\\b` to tell a Flutter app's `pubspec.yaml` from a plain Dart package's). Runners whose requirement is satisfied are preferred over runners without one; a runner whose requirement fails never applies.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      }
+    },
+    "LaunchConfig": {
+      "description": "A named launch configuration (VS Code `launch.json` style).\n\nString values anywhere inside `arguments` (and `pre_launch`) are expanded at launch time; see `LaunchContext` for the variables.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Display name, e.g. `\"Flutter: Launch\"`.",
+          "type": "string"
+        },
+        "request": {
+          "description": "`\"launch\"` or `\"attach\"`.",
+          "type": "string",
+          "default": "launch"
+        },
+        "arguments": {
+          "description": "The adapter-specific `launch`/`attach` arguments. `type`, `name` and `request` are added when absent."
+        },
+        "preLaunch": {
+          "description": "A shell command (`sh -c`) run in the root before the adapter starts, e.g. `\"cargo build\"`. Its output is streamed as Output with category `\"build\"`; a non-zero exit aborts the session.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "AdapterCommand": {
+      "description": "A fallback command line for an adapter (commands).",
+      "type": "object",
+      "properties": {
+        "program": {
+          "description": "Executable template (same syntax as candidates).",
+          "type": "string"
+        },
+        "args": {
+          "description": "Argument templates: `${root}`, `${home}`, `${env:X}`, `${which:X}`, ... and `${port}` for server adapters. The command is skipped when a variable doesn't resolve.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "requires": {
+          "description": "Files (templates) that must exist for the command to be used, e.g. the script it runs.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "program"
+      ]
+    },
+    "ServerConfig": {
+      "description": "How to reach a server-mode adapter (server).\n\n```toml debug_adapters.server # host = \"127.0.0.1\" # default # port = 8123 # default: a free port chosen per session # connect_timeout_ms = 10000 ```\n\nWith no `candidates`/`commands` at all, chad only connects to `host:port` (an adapter the user started).",
+      "type": "object",
+      "properties": {
+        "host": {
+          "description": "Host to connect to (default `127.0.0.1`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "port": {
+          "description": "Fixed port (default: a free one, passed as `${port}`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "connect_timeout_ms": {
+          "description": "How long to wait for the adapter to accept connections (default 10s).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "DebugAdapterConfig": {
+      "required": [
+        "id"
+      ],
+      "title": "DebugAdapterConfig",
+      "description": "How to start one debug adapter. Pure data: deserializable from a plugin manifest's `[debug_adapters]` table with these field names (all but `id` optional).\n\n`candidates` use exactly the template syntax of `candidates` (`${root}`, `${home}`, `${which:X}`, `${which-dir:X}`, `${mise:X}`, `${node-bin:X}`, `${env:X}`, bare names); the first that resolves to an executable is started with `args` in the project root, speaking DAP over stdio, or over TCP when `server` is set. When no candidate resolves, `commands` are tried (full command lines, e.g. `node .../dapDebugServer.js ${port}`).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable identifier (`\"dart\"`, `\"flutter\"`, `\"lldb\"`); also sent as `adapterID` and as the `type` of launch arguments.",
+          "type": "string"
+        },
+        "languages": {
+          "description": "Editor language ids this adapter debugs.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "candidates": {
+          "description": "Ordered executable templates; the first that resolves wins.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "args": {
+          "description": "Arguments for the resolved executable.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "vscode_types": {
+          "description": "`.vscode/launch.json` configurations whose `type` is one of these (or `id`) belong to this adapter (e.g. `\"lldb\", \"lldb-dap\", \"codelldb\"`).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "configurations": {
+          "description": "Named launch configurations offered for the adapter's languages.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LaunchConfig"
+          },
+          "default": []
+        },
+        "root_requires": {
+          "description": "Only offer the adapter in projects matching all of these: `\"FILE\"` (exists in the root) or `\"FILE:TEXT\"` (exists and contains `TEXT`), e.g. `\"pubspec.yaml:sdk: flutter\"`. Empty: always.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "commands": {
+          "description": "Fallback command lines tried, in order, after `candidates`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AdapterCommand"
+          }
+        },
+        "server": {
+          "description": "The adapter is a TCP server (vscode-js-debug's `dapDebugServer`, `codelldb --port`): chad picks a free port, substitutes `${port}` in the arguments, starts the adapter and connects to it. Child sessions (`startDebugging`) open further connections to the same server.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ServerConfig"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type_map": {
+          "description": "Rewrites of the `type` launch argument, e.g. `{ node = \"pwa-node\" }` so `.vscode/launch.json` entries of `\"type\": \"node\"` reach js-debug under the type it understands.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "install": {
+          "description": "How Chad installs the adapter itself when none of the above is found (see `InstallSpec`); a command can point into it with `${installed:<id>}`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InstallSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Transport": {
+      "type": "string",
+      "enum": [
+        "codex",
+        "claude",
+        "acp"
+      ]
+    },
+    "ProviderDescriptor": {
+      "required": [
+        "id",
+        "name",
+        "transport"
+      ],
+      "title": "ProviderDescriptor",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "default": ""
+        },
+        "icon": {
+          "type": "string",
+          "default": ""
+        },
+        "transport": {
+          "$ref": "#/$defs/Transport"
+        },
+        "command": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "env": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "auth_method": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "setup": {
+          "type": "string",
+          "default": ""
+        },
+        "npm_package": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "update_command": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "description": "A Chad Code plugin manifest. Guide: `chad plugin docs`."
+}

@@ -1,0 +1,5 @@
+# The interpreter in the status bar: the plugin's item, a click opens the
+# interpreter variable's pick (a menu at the item).
+timeout 15000
+edit main.py print("hi")
+expect-notification ui/status {"id":"interpreter","priority":10,"command":"python.pick.interpreter"}

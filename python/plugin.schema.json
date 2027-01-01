@@ -1,0 +1,4851 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "plugin.toml",
+  "type": "object",
+  "properties": {
+    "plugin": {
+      "$ref": "#/$defs/PluginInfo",
+      "description": "The plugin itself: id, name, version, description, where it applies. See `chad plugin docs manifest`."
+    },
+    "agent_providers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ProviderDescriptor"
+      },
+      "description": "AI coding agents for the Agents panel (ACP). See `chad plugin docs manifest`."
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LanguageDef"
+      },
+      "description": "Languages: file types, highlighting, comments, icons, text objects. See `chad plugin docs manifest`."
+    },
+    "grammars": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/GrammarSpec"
+      },
+      "description": "Tree-sitter grammars the languages use. See `chad plugin docs manifest`."
+    },
+    "language_servers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LanguageServerConfig"
+      },
+      "description": "Language servers (LSP) for completion, diagnostics, navigation, formatting. See `chad plugin docs manifest`."
+    },
+    "test_runners": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TestRunnerConfig"
+      },
+      "description": "Test runners for the Tests panel and the gutter. See `chad plugin docs manifest`."
+    },
+    "debug_adapters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DebugAdapterConfig"
+      },
+      "description": "Debug adapters (DAP). See `chad plugin docs manifest`."
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CommandSpec"
+      },
+      "description": "Commands: the palette, `:` commands and keys. See `chad plugin docs manifest`."
+    },
+    "keymaps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/KeymapSpec"
+      },
+      "description": "Key bindings in a Vim mode or the Standard key style, and which-key group names. See `chad plugin docs manifest`."
+    },
+    "menus": {
+      "description": "Its commands in Chad's menus (right clicks, the editor's title, views).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/MenuSpec"
+      }
+    },
+    "pickers": {
+      "description": "Pickers made of commands (a command's `picker` opens one).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PickerSpec"
+      }
+    },
+    "file_icons": {
+      "description": "Icons for special file names, extensions and folder names. See `chad plugin docs manifest`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FileIconSpec"
+      }
+    },
+    "themes": {
+      "description": "Color themes. See `chad plugin docs manifest`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ThemeSpec"
+      }
+    },
+    "icon_themes": {
+      "description": "File and folder icon themes, picked with `ui icon_theme`. See `chad plugin docs manifest`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/IconThemeSpec"
+      }
+    },
+    "process": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProcessSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The plugin's program: behaviour over JSON-RPC on stdio. See `chad plugin docs manifest`."
+    },
+    "program": {
+      "description": "`program`: the plugin's program (API 1.0 name of `process`, its subscriptions in `subscribe`). Read as `process` at load (lower_program), so always `None` here.",
+      "default": null
+    },
+    "surfaces": {
+      "description": "Editor tabs its program draws (live surfaces).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SurfaceSpec"
+      }
+    },
+    "tools": {
+      "description": "Programs (and folders) it runs, found one way for every table that runs them (`exec = { tool = \"…\" }`; see tools).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ToolDef"
+      },
+      "default": []
+    },
+    "agent_tools": {
+      "description": "Tools it gives coding agents, answered by its program (`[tools]` in manifests without `plugin api`).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AgentToolSpec"
+      }
+    },
+    "agent_commands": {
+      "description": "Slash commands in every agent's `/` menu (Chad 0.8.84).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AgentCommandSpec"
+      }
+    },
+    "agent_context": {
+      "description": "`@` context sources in every agent's `@` menu (Chad 0.8.84).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AgentContextSpec"
+      }
+    },
+    "operators": {
+      "description": "Vim operators (`gsa{motion}`) answered by the program's provide/operator. See `chad plugin docs manifest`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/OperatorSpec"
+      }
+    },
+    "motions": {
+      "description": "Vim motions: answered by the program's provide/motion, or a pattern or syntax node kinds. See `chad plugin docs manifest`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/MotionSpec"
+      }
+    },
+    "text_objects": {
+      "description": "Vim text objects (`i<key>`, `a<key>`) answered by the program's provide/textObject. See `chad plugin docs manifest`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TextObjectSpec"
+      }
+    },
+    "renderers": {
+      "description": "Code fences, inline spans and front-matter properties the program draws in Markdown (provide/render), and link schemes it resolves (provide/link). See `chad plugin docs manifest`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RendererSpec"
+      }
+    },
+    "terminal_links": {
+      "description": "Text in terminals a click runs a command for: a declared pattern, or the program's provide/terminalLinks answer. See `chad plugin docs manifest`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TerminalLinkSpec"
+      }
+    },
+    "terminal_profiles": {
+      "description": "Shells, SSH targets and containers offered in the new-terminal menu. See `chad plugin docs manifest`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TerminalProfileSpec"
+      }
+    },
+    "file_nesting": {
+      "description": "Files the explorer shows folded under another file of the same folder (*.ts holding *.js and *.map). See `chad plugin docs manifest`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FileNestingSpec"
+      }
+    },
+    "templates": {
+      "description": "New-file templates in the explorer's New menu: a path with ${name} and a snippet. See `chad plugin docs manifest`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TemplateSpec"
+      }
+    },
+    "settings": {
+      "description": "Settings users can change on the Settings page. See `chad plugin docs manifest`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SettingDef"
+      }
+    },
+    "defaults": {
+      "description": "Defaults for Chad's own settings (`defaults.languages.<id>`).",
+      "$ref": "#/$defs/Defaults"
+    },
+    "tasks": {
+      "description": "Tasks in Chad's Tasks UI (`[tasks]`).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TaskDef"
+      },
+      "default": []
+    },
+    "services": {
+      "description": "Services its program provides to other plugins (`service/call`).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ServiceSpec"
+      }
+    },
+    "uses": {
+      "description": "What it declares it needs from services it calls (handed to the provider with each call).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/UseSpec"
+      }
+    },
+    "documents": {
+      "description": "Files its program turns into text for a normal buffer and back (text providers: `document/read`, `document/write`).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DocumentSpec"
+      }
+    },
+    "views": {
+      "description": "Trees and surfaces it shows in the side bar or the panel.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ViewSpec"
+      }
+    },
+    "panels": {
+      "description": "UI kit panels its program draws: an editor tab, a side bar section or a bottom panel tab (Chad 0.8.84).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PanelSpec"
+      }
+    },
+    "contexts": {
+      "description": "Context keys its program turns on and off (`context/set`), for its commands' `when` rules (`<plugin id>.<key>`).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ContextSpec"
+      }
+    },
+    "problem_matchers": {
+      "description": "Problem matchers its tasks name (`task/run { problemMatcher }`): regular expressions that turn their output into diagnostics.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ProblemMatcherSpec"
+      },
+      "default": []
+    },
+    "providers": {
+      "description": "What the program answers when Chad asks (B4): `provide/<kind>`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ProviderDef"
+      }
+    },
+    "accounts": {
+      "description": "The most it asks of each sign-in provider (C4, Chad 0.8.84).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AccountSpec"
+      },
+      "default": []
+    },
+    "auth_providers": {
+      "description": "Sign-in providers it brings (C4 A6, Chad 0.8.84): oauth, key or program.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AuthProviderSpec"
+      },
+      "default": []
+    },
+    "file_systems": {
+      "description": "Schemes whose files its program serves (D5 V2, Chad 0.8.84).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FileSystemSpec"
+      },
+      "default": []
+    },
+    "variables": {
+      "description": "Values the user picks or the program answers (B5), usable as `${var:<id>}` and remembered by Chad.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/VariableDef"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "plugin"
+  ],
+  "$defs": {
+    "PluginInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "default": ""
+        },
+        "authors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "repository": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "tags": {
+          "description": "Search words for the registry (`\"language\", \"zig\"`).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "when": {
+          "description": "Where it applies (its commands, keys, menus and views are offered there only): a rule like `lang:go | near('go.mod')` (`near`: in the open file's folder, a folder above it or the project root, so monorepos work), `\"true\"` for every project. Absent: where its languages' files are or their `project_markers` are near. Was `global` / `scope`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "api": {
+          "description": "The plugin API level it was written for (`\"1.0\"`, see level): a Chad with a lower level refuses it before reading its keys. Optional until the API is frozen.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "min_chad": {
+          "description": "The oldest Chad version it works with (`\"0.9.0\"`): older Chads refuse to load it, and the registry offers them an older version.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "requires": {
+          "description": "Plugins it can't work without (ids): installed with it, and Chad offers to install them when they're missing.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "optional": {
+          "description": "Plugins it uses when they're there (ids): calls to their services fail with \"service unavailable\" otherwise, so it can do without.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "permissions": {
+          "description": "What it may reach through Chad, checked on every request (`clipboard`, `state`, `secrets`, `services:<id>`, `agent-hooks`, `accounts:<provider>`), and what its author states it does (`network`, `localhost`, `files`, `processes`, `devices`). Shown before install. See permissions (Chad 0.8.84) for what older manifests keep without listing.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "runs_on": {
+          "description": "Where it runs in a remote session (D6, Chad 0.8.84): `host` (the computer with the project: language and tool plugins' default), `client` (where the window is: themes' and UI-only plugins' default) or `both`. Local use is the same for all three; see remote.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "untrusted": {
+          "description": "In a restricted folder (Chad 0.8.84): `full`, `limited` (default) or `off`; see trust.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "version"
+      ]
+    },
+    "LanguageDef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "lsp_id": {
+          "description": "`languageId` for language servers; defaults to `id`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "filenames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "grammar": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "injections": {
+          "description": "Injection queries (`injections.scm`, the standard form): which nodes hold another language. Concatenated in order.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "comment": {
+          "description": "Line comment token, or a `%s` template for block-style comments.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "icon": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IconSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "project_markers": {
+          "description": "Project files that mean \"this project uses the language\": its servers start when such a project opens.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "textobjects": {
+          "$ref": "#/$defs/TextObjects"
+        },
+        "editing": {
+          "description": "How typing behaves: pairs, indent rules, word chars, block comments.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EditingSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inline": {
+          "description": "Older form of one injection: a second grammar parsed inside nodes of this language. Prefer `injections`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InlineSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "detect": {
+          "description": "Chosen for files by path (false for inline-only grammars).",
+          "type": "boolean",
+          "default": true
+        },
+        "main_fn": {
+          "description": "The program's entry function (`main`): a top-level declaration of it gets `Run | Debug` above it when the language has a debugger and no plugin gives lenses for the file.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "semantic_tokens": {
+          "description": "Its language server's semantic tokens as highlight captures: `\"type\"` or `\"type.modifier…\"` (or `\"*.modifier\"`) to a capture name (`selfParameter = \"variable.builtin\"`). The most specific match wins; unmatched tokens use Chad's default mapping.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "IconSpec": {
+      "type": "object",
+      "properties": {
+        "glyph": {
+          "description": "A Nerd Font glyph.",
+          "type": "string"
+        },
+        "color": {
+          "description": "`#rrggbb`, `#rrggbbaa` or a theme color name (`blue`, `peach`, …).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "glyph"
+      ]
+    },
+    "TextObjects": {
+      "type": "object",
+      "properties": {
+        "function": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "class": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "block": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "parameter_lists": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "comment": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false
+    },
+    "EditingSpec": {
+      "description": "`languages.editing`: how typing behaves in the language (VS Code's language configuration, Neovim's 'indentexpr' / 'iskeyword' / nvim-autopairs). Each key left out keeps Chad's built-in behaviour. Regular expressions are Rust `regex` syntax (no look-around).",
+      "type": "object",
+      "properties": {
+        "pairs": {
+          "description": "Pairs that close themselves as the opener is typed. Replaces the built-in `()` `` `{}` `\"\"` `''` ` `` `.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/PairSpec"
+          }
+        },
+        "surround_pairs": {
+          "description": "`open, close`: what a char typed over a selection wraps it in (Standard key style). Replaces the built-in brackets and quotes.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "indent": {
+          "description": "A line matching this makes the next one a level deeper (a line ending in an open bracket always does). Replaces the built-in \"ends with `:`\" rule.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "outdent": {
+          "description": "A line matching this goes a level out from the line above when it's typed (`else:`, `end`), and under `=`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "on_enter": {
+          "description": "Rules for Enter (and `o`), tried in order before `indent`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OnEnterSpec"
+          }
+        },
+        "word_chars": {
+          "description": "Chars that belong to words besides letters, digits and `_` (`w`, `e`, `b`, `*`, `iw`, completion): `\"-\"` for Lisp, `\"$\"` for PHP.",
+          "type": "string",
+          "default": ""
+        },
+        "block_comment": {
+          "description": "`open, close` block comment tokens: `gc` uses them when there's no line `comment`, and snippets' `$BLOCK_COMMENT_START` / `_END`.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false
+    },
+    "PairSpec": {
+      "description": "A pair that closes itself.",
+      "type": "object",
+      "properties": {
+        "open": {
+          "type": "string"
+        },
+        "close": {
+          "type": "string"
+        },
+        "not_in": {
+          "description": "Where it doesn't close: `\"string\"`, `\"comment\"`, or tree-sitter node kinds around the cursor.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "open",
+        "close"
+      ]
+    },
+    "OnEnterSpec": {
+      "description": "An Enter rule: when `before` matches the text before the cursor (and `after` the text after it, `previous` the line above, when given).",
+      "type": "object",
+      "properties": {
+        "before": {
+          "type": "string"
+        },
+        "after": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "previous": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "action": {
+          "$ref": "#/$defs/OnEnterAction"
+        },
+        "append": {
+          "description": "Typed on the new line after its indent (`\"/// \"`).",
+          "type": "string",
+          "default": ""
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "before"
+      ]
+    },
+    "OnEnterAction": {
+      "description": "What Enter does to the new line's indent.",
+      "oneOf": [
+        {
+          "description": "The line's own indent.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "One level deeper.",
+          "type": "string",
+          "const": "indent"
+        },
+        {
+          "description": "One level less.",
+          "type": "string",
+          "const": "outdent"
+        },
+        {
+          "description": "The cursor one level deeper (or at the line's indent plus `append`), the rest of the line on a line of its own below.",
+          "type": "string",
+          "const": "indent-outdent"
+        }
+      ]
+    },
+    "InlineSpec": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string"
+        },
+        "node_kind": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "node_kind"
+      ]
+    },
+    "GrammarSpec": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "library": {
+          "description": "Library file stem inside the plugin's `grammars/` directory.",
+          "type": "string"
+        },
+        "symbol": {
+          "description": "Exported function returning the `TSLanguage`; default `tree_sitter_<name>`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Directory with `parser.c` (and `scanner.c`), compiled with the system C compiler on install when no prebuilt library is present.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "library"
+      ]
+    },
+    "CommandSpec": {
+      "type": "object",
+      "properties": {
+        "documentation_link": {
+          "description": "Allow this command to be invoked by a documentation link.",
+          "type": "boolean",
+          "default": false
+        },
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "ex": {
+          "description": "Ex command name (`:FlutterRun`); derived from `id` when absent (`flutter.pub_get` → `FlutterPubGet`). `ex = \"\"` hides it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run": {
+          "description": "What the editor's ▶ button / F5 / Ctrl+F5 use for these languages: `\"run\"`, `\"debug\"` or `\"profile\"`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "languages": {
+          "description": "Languages `run` applies to (empty: all the plugin's languages).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "keys": {
+          "description": "Default keys, Vim notation, in both key styles (`\"<leader>Fr\"`, `\"<P-R>\"` for ⌘⇧R); users change them on the Keybindings page.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "when": {
+          "description": "Where the command applies, as a context rule (`\"dart\"`, `\"editor & file_on_disk\"`); everywhere when absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "picker": {
+          "description": "Open this `[pickers]` entry instead of asking the plugin program.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "task": {
+          "description": "Run this `[tasks]` entry instead of asking the plugin program.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "companion": {
+          "description": "Offered on the phone (the Chad companion, D6; Chad 0.8.84): a tap runs it on the computer, as the palette would.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title"
+      ]
+    },
+    "KeymapSpec": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "description": "`n`, `i`, `v`/`x`, `o`, `c` (the Vim key style; empty with `layer = \"standard\"`).",
+          "type": "string",
+          "default": ""
+        },
+        "keys": {
+          "description": "Vim notation; `<leader>` allowed.",
+          "type": "string"
+        },
+        "command": {
+          "description": "Run this command (built-in action name or a plugin command id).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rhs": {
+          "description": "Or replay these keys.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "desc": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "args": {
+          "description": "Arguments passed to `command` (any TOML value, handed to the plugin as JSON `args`), e.g. a device id.",
+          "default": null
+        },
+        "when": {
+          "description": "Only where this context rule holds (`resource_ext == .ipynb`); elsewhere the keys do what they did without it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "layer": {
+          "description": "The key style it's for: `\"vim\"` (default) or `\"standard\"` (no modes: `mode` is left out). Chad 0.8.84.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "group": {
+          "description": "A which-key group name for the prefix `keys` (`<leader>j` → \"+jump\"), instead of `command` / `rhs`. Chad 0.8.84.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "keys"
+      ]
+    },
+    "MenuSpec": {
+      "description": "`[menus]`: one of the plugin's commands in one of Chad's menus.",
+      "type": "object",
+      "properties": {
+        "place": {
+          "description": "`editor`, `explorer`, `tab`, `editor_title`, `view_title`, `view_item`, `status`, `inline`, `scm_title`, `scm_file` or `scm_commit`.",
+          "type": "string"
+        },
+        "command": {
+          "description": "One of the plugin's `[commands]` ids.",
+          "type": "string"
+        },
+        "when": {
+          "description": "Shown only where this context rule holds (see context keys; `resource_ext == .rs`, `explorer_resource_is_folder`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "group": {
+          "description": "Entries of one group sit together, between separators; groups are sorted by name, after Chad's own entries. Default `\"plugins\"`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "order": {
+          "description": "Order inside the group (lower first; ties: declaration order).",
+          "type": "integer",
+          "format": "int64",
+          "default": 0
+        },
+        "title": {
+          "description": "The words; default the command's `title`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "icon": {
+          "description": "`editor_title`: a Nerd Font glyph (required there).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "place",
+        "command"
+      ]
+    },
+    "PickerSpec": {
+      "description": "`[pickers]`: a picker made of commands.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Named by a command's `picker`.",
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "source": {
+          "description": "The command listing the items: one per line of its output.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "live": {
+          "description": "Run `source` again for each query (with `{query}`); Chad doesn't filter its lines itself.",
+          "type": "boolean",
+          "default": false
+        },
+        "parse": {
+          "description": "A regular expression with named groups taking each line apart: `label` (shown and matched), `detail` (dimmer), `file`, `line`, `col` (open and preview that place) and any others, used as `{name}` in `preview` and `open`. Lines that don't match are skipped. Without it, a line is its label.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "preview": {
+          "description": "The command whose output previews the selected item.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "open": {
+          "description": "The command whose output opens, in a new buffer, when an item is picked.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "run": {
+          "description": "Or a command of this plugin run when an item is picked, its `args` the item's fields.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "language": {
+          "description": "Language id for highlighting `preview` and `open` output.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "placeholder": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "query": {
+          "description": "What the query starts as (`\"{word}\"`: the word under the cursor).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "keep_order": {
+          "description": "Keep the source's order while filtering.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "source"
+      ]
+    },
+    "FileIconSpec": {
+      "type": "object",
+      "properties": {
+        "names": {
+          "description": "Exact file names.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "extensions": {
+          "description": "Extensions (lowercase, no dot).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "folders": {
+          "description": "Folder names (`src`, `.github`): the icon of those folders.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "glyph": {
+          "type": "string"
+        },
+        "glyph_open": {
+          "description": "For `folders`: the glyph while the folder is open (else `glyph`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "color": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "glyph"
+      ]
+    },
+    "ThemeSpec": {
+      "description": "`[themes]`: a color theme in a TOML file of color roles.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Shown in the theme picker; unique across plugins.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Relative to the plugin folder.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "path"
+      ]
+    },
+    "IconThemeSpec": {
+      "description": "`[icon_themes]`: file and folder icons in a TOML file.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "What `ui icon_theme` names; unique across plugins.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Shown in Settings.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Relative to the plugin folder.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "path"
+      ]
+    },
+    "ProcessSpec": {
+      "type": "object",
+      "properties": {
+        "hover": {
+          "description": "Languages whose LSP hover contents this process enriches.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "hover_provide": {
+          "description": "Languages this process answers hovers for with a section of its own: shown alone when no language server has a hover, else under the server's (`document/hover` without `hover`).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "inline_completion": {
+          "description": "Languages this process gives inline completions (ghost text) for (`document/inlineCompletion`); `\"*\"`: every language.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "command": {
+          "description": "Program and arguments. The program, when it contains `/`, is relative to the plugin folder; arguments are expressions, so write `${plugin.dir}/…` for a file of the plugin (the program runs in the project folder). Or use `exec`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "exec": {
+          "description": "The program as `{ path, args }` or `{ tool, args }` (a `[tools]` id: found as the tool is, in the project folder). Instead of `command`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExecSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "start_when": {
+          "description": "Start it as soon as this rule holds (`lang:go | near('go.mod')`; `\"true\"`: when the window opens), not only on first use (a command, a lens, a view, a service call). Was `activate`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "code_lens": {
+          "description": "Languages the process provides code lenses for (`document/codeLens`).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "documents": {
+          "description": "Which documents it hears about (`document/didOpen`, `didSave`, `didClose`): `language:<id>` and `glob:<pattern>` entries (relative to the project folder). Absent: every document; empty: none (a program that never needs document events).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null
+        },
+        "document_changes": {
+          "description": "Also follow those documents' text: `document/didOpen` carries it and every edit comes as `document/didChange` (needs `documents`).",
+          "type": "boolean",
+          "default": false
+        },
+        "install": {
+          "description": "How Chad fetches the program for this platform when the plugin doesn't carry it (`{ github = \"you/chad-zig\", asset = \"chad-zig-{os}-{arch}.{archive}\", bin = \"chad-zig\" }`): into the plugin's `tools/`, so `command = \"tools/chad-zig{exe}\"`. Kept as JSON (`InstallSpec`).",
+          "default": null
+        },
+        "idle_stop": {
+          "description": "Stop the program after this many seconds (at least 30) without work, when it holds nothing on screen; it starts again on the next use. Absent: it runs until Chad closes.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0,
+          "default": null
+        },
+        "scope": {
+          "description": "`\"window\"` (default): one program per window. `\"app\"`: one for all windows; messages carry the window's id.",
+          "$ref": "#/$defs/ProcessScope"
+        },
+        "active_editor": {
+          "description": "Hear which file editor is in front (`editor/didChangeActive`).",
+          "type": "boolean",
+          "default": false
+        },
+        "debug_events": {
+          "description": "Hear every debug session's events (`debug/didStart`, `debug/stopped`, `debug/didTerminate`) and breakpoint changes (`debug/breakpointsChanged`), not only your own adapters'.",
+          "type": "boolean",
+          "default": false
+        },
+        "watch": {
+          "description": "Hear when files matching these change on disk (`files/didChange`): `glob:<pattern>` entries, relative to the project folder (`glob:**/pyproject.toml`). Only while the program runs.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "selection_events": {
+          "description": "Hear the file editor in front's selections as they change (`editor/didChangeSelection`).",
+          "type": "boolean",
+          "default": false
+        },
+        "visible_ranges": {
+          "description": "Hear which lines the file editor in front shows as they change (`editor/didChangeVisibleRanges`).",
+          "type": "boolean",
+          "default": false
+        },
+        "diagnostics": {
+          "description": "Hear which files' problems changed (`diagnostics/didChange`; `subscribe = { diagnostics = true }`; Chad 0.8.84).",
+          "type": "boolean",
+          "default": false
+        },
+        "clipboard": {
+          "description": "`\"read\"`: the program may read the clipboard (`env/clipboardRead`); shown before install. Writing needs nothing (Chad 0.8.84). The same as `\"clipboard\"` in `plugin permissions`, which is preferred.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClipboardAccess"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "agent_tools": {
+          "description": "Hear coding agents' tool calls: `agent/beforeTool` (allow, deny or ask) and `agent/afterTool` (`subscribe = { agent_tools = true }`; needs `agent-hooks` in `plugin permissions`; Chad 0.8.84).",
+          "type": "boolean",
+          "default": false
+        },
+        "terminal": {
+          "description": "Hear commands run in Chad's terminals: `terminal/commandStarted` and `terminal/commandFinished` (`subscribe = { terminal = true }`; Chad 0.8.84).",
+          "type": "boolean",
+          "default": false
+        },
+        "scm": {
+          "description": "Hear which files' source control state changed and which repositories' branch moved (`scm/didChange`; `subscribe = { scm = true }`; Chad 0.8.84).",
+          "type": "boolean",
+          "default": false
+        },
+        "edit_proposals": {
+          "description": "The program may propose changes to open files (`edits/propose`), which the user accepts or rejects; shown before install (Chad 0.8.84).",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "ExecSpec": {
+      "description": "`exec`: what a table runs, `{ tool | path, args, env }`.",
+      "type": "object",
+      "properties": {
+        "tool": {
+          "description": "A `[tools]` id (`\"dart\"`), or another plugin's (`\"dart.flutter\"`, which needs that plugin in `requires` or `optional`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "A program path instead of a tool (expressions allowed: `${plugin.dir}/bin/server`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "args": {
+          "description": "Its arguments.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "env": {
+          "description": "Extra environment (test runners only).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProcessScope": {
+      "description": "`process scope`.",
+      "type": "string",
+      "enum": [
+        "window",
+        "app"
+      ]
+    },
+    "ClipboardAccess": {
+      "description": "`program clipboard`.",
+      "type": "string",
+      "enum": [
+        "read"
+      ]
+    },
+    "SurfaceSpec": {
+      "description": "`[surfaces]`: a kind of tab the plugin's program draws (see the protocol's live surfaces).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique in the plugin; `surface/create` names it, and its tabs have the context key `surface_<id>`.",
+          "type": "string"
+        },
+        "title": {
+          "description": "The tab's title until the program sets one.",
+          "type": "string"
+        },
+        "icon": {
+          "description": "A Nerd Font glyph for its tabs.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "files": {
+          "description": "File-name patterns (`*.glb`) opened in this surface instead of the editor: Chad sends `surface/open` with the file's path.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title"
+      ]
+    },
+    "ToolDef": {
+      "description": "`[tools]`: one executable (or folder) a plugin uses.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Letters, digits, `_` and `-`; unique in the plugin. Others name it `<plugin id>.<id>`.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Shown on the plugin's Setup tab (`\"Dart SDK\"`). Default: the id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "`\"file\"` (default): an executable. `\"folder\"`: a folder (an SDK, a `node_modules` package), for `${tool:ID}` in settings.",
+          "$ref": "#/$defs/ToolKind"
+        },
+        "find": {
+          "description": "Where to look, in order; the first entry that resolves to an executable file (a folder for `kind = \"folder\"`) wins. An entry whose expression can't be filled in is skipped.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FindEntry"
+          },
+          "default": []
+        },
+        "install": {
+          "description": "How Chad installs it itself when nothing is found (the usual `install` table).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InstallSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "user_override": {
+          "description": "The user may point at their own copy (Setup tab, or `tools \"<plugin>.<id>\" = \"/path\"` in the user's config): tried first. Default true.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ToolKind": {
+      "description": "kind.",
+      "type": "string",
+      "enum": [
+        "file",
+        "folder"
+      ]
+    },
+    "FindEntry": {
+      "description": "One place to look for a tool: exactly one of the kinds.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "A path (expressions allowed: `${root}/.venv/bin/ruff`, `${env:DART_SDK}/bin/dart`). Relative: to the root. A bare name (`\"dart\"`): `node_modules/.bin`, then `PATH` and the usual install folders, then `mise which`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "which": {
+          "description": "A program on `PATH` or in the usual install folders (cargo, mason, homebrew, mise shims, pub-cache…).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mise": {
+          "description": "`mise which NAME`, run in the root.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_bin": {
+          "description": "`node_modules/.bin/NAME` in the root or a folder above.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_pkg": {
+          "description": "The folder `node_modules/NAME` in the root or above (`NAME@7`: major version 7 or newer). For `kind = \"folder\"` tools.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "venv": {
+          "description": "A program in the project's virtual environment: `.venv`, `venv` (in the root) and `$VIRTUAL_ENV`, `bin/` or `Scripts\\` (Windows).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "var": {
+          "description": "A variable a plugin program set (`variables/set`): `NAME` (this plugin's) or `PLUGIN.NAME`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provider": {
+          "description": "`provider = true`: the plugin's program answers `provide/tool` (asked when it starts; a language server waits up to 3 s for it). Needs a `[providers] kind = \"tool\"` entry.",
+          "type": "boolean"
+        },
+        "os": {
+          "description": "Only on these systems (`\"macos\"`, `\"linux\"`, `\"windows\"`). Empty: all.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "args": {
+          "description": "Arguments when this entry wins, instead of the `exec`'s (a project's `tsgo` wants `--lsp --stdio`, a `node` script its path). Language servers and debug adapters only.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "InstallSpec": {
+      "description": "How Chad can install a tool itself: exactly one of `npm`, `github`, `go`, `pip`.",
+      "type": "object",
+      "properties": {
+        "npm": {
+          "description": "An npm package (`@vtsls/language-server`, `pyright`), installed with the user's npm into Chad's own folder.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "github": {
+          "description": "A GitHub repository (`owner/name`) whose releases carry the tool.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "go": {
+          "description": "A Go module (`golang.org/x/tools/gopls@version`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pip": {
+          "description": "A Python package (`ruff`, `python-lsp-serverall`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bin": {
+          "description": "The program: its name (npm, go, pip) or path inside the release (`bin/lua-language-server`; patterns allowed).",
+          "type": "string"
+        },
+        "version": {
+          "description": "GitHub: a release tag to use instead of the latest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "asset": {
+          "description": "GitHub: the release file's name pattern.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "assets": {
+          "description": "GitHub: names per platform (`macos-aarch64`) or OS (`windows`).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "os_names": {
+          "description": "GitHub: the project's OS names (`macos = \"darwin\"`).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "arch_names": {
+          "description": "GitHub: the project's CPU names (`aarch64 = \"arm64\"`).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "archives": {
+          "description": "GitHub: `{archive}` per OS (`windows = \"zip\"`).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bin"
+      ]
+    },
+    "AgentToolSpec": {
+      "description": "`[agent_tools]` (`[tools]` without `plugin api`): a tool coding agents can call (Chad names it `<plugin id>_<name>` for them); the program answers `tools/call`.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Letters, digits and `_`; unique in the plugin.",
+          "type": "string"
+        },
+        "description": {
+          "description": "What it does and when to use it (agents read this).",
+          "type": "string"
+        },
+        "input": {
+          "description": "Its arguments as a JSON Schema object (`{ type = \"object\", properties = { … }, required = … }`). Absent: no arguments.",
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description"
+      ]
+    },
+    "AgentCommandSpec": {
+      "description": "`[agent_commands]`: `/name` in every agent's `/` menu.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Letters, digits, `-` and `_`; typed `/name` (or `/<plugin id>:name` where another command has the name).",
+          "type": "string"
+        },
+        "description": {
+          "description": "One line in the menu.",
+          "type": "string"
+        },
+        "prompt": {
+          "description": "What's sent, with expressions: `${args}` (typed after the command), `${selection}`, `${file.path}`, `${file.rel}`, `${file.language}`, `${project.root}`, `${var:PLUGIN.NAME}`, `${setting:KEY}`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "program": {
+          "description": "The program builds the prompt (and files, images): `agentCommands/run`. Exactly one of `prompt` and `program`.",
+          "type": "boolean",
+          "default": false
+        },
+        "hint": {
+          "description": "A hint after the name in the menu (\"<ticket>\").",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description"
+      ]
+    },
+    "AgentContextSpec": {
+      "description": "`[agent_context]`: `@prefix:` in every agent's `@` menu.",
+      "type": "object",
+      "properties": {
+        "prefix": {
+          "description": "Lowercase letters, digits and `-`; typed `@prefix:`.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Shown in the menu (\"Jira issues\").",
+          "type": "string"
+        },
+        "description": {
+          "description": "Shown dim after it.",
+          "type": "string",
+          "default": ""
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "prefix",
+        "title"
+      ]
+    },
+    "OperatorSpec": {
+      "description": "`[operators]`: keys that take a motion or text object (or a visual selection), then ask the program what to change.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Letters, digits, `_`, `-`, `.`; sent as `operator`.",
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "keys": {
+          "description": "Vim keys in Normal and Visual mode (`gsa`, `cx`; no `<leader>`: map a leader key to these with `[keymaps] rhs`). Doubling the last key (`cxx`) acts on lines.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "motion": {
+          "description": "`false`: no motion; it acts at the cursor with just its `chars` (`ds(`).",
+          "type": "boolean",
+          "default": true
+        },
+        "chars": {
+          "description": "Characters typed after the motion (0–2), passed as `chars`.",
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255,
+          "default": 0
+        },
+        "standard": {
+          "description": "Keys in the Standard key style: acts on the selection, or the line without one.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "languages": {
+          "description": "Only in these languages (empty: every file).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title"
+      ]
+    },
+    "MotionSpec": {
+      "description": "`[motions]`: keys that move the cursor (and give operators their text).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "keys": {
+          "description": "Vim keys in Normal, Visual and Operator-pending mode (no `<leader>`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "char": {
+          "description": "One character typed after the keys is passed as `char` (sneak, `f`-like motions).",
+          "type": "boolean",
+          "default": false
+        },
+        "linewise": {
+          "description": "An operator takes whole lines.",
+          "type": "boolean",
+          "default": false
+        },
+        "inclusive": {
+          "description": "An operator takes the character the motion lands on too.",
+          "type": "boolean",
+          "default": false
+        },
+        "pattern": {
+          "description": "No program: to the next match of this regular expression (Rust syntax; `backward` for the previous one).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "nodes": {
+          "description": "No program: to the next syntax node of one of these kinds (the grammar's names, as in `textobjects`).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "backward": {
+          "description": "`pattern` / `nodes`: search backward.",
+          "type": "boolean",
+          "default": false
+        },
+        "edge": {
+          "description": "`nodes`: to the node's `\"start\"` (default) or `\"end\"`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "standard": {
+          "description": "Keys in the Standard key style: moves the caret.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title"
+      ]
+    },
+    "TextObjectSpec": {
+      "description": "`[text_objects]`: `i<key>` / `a<key>` after an operator or in Visual mode, answered by `provide/textObject` (next to a language's static `textobjects`).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "key": {
+          "description": "One character typed after `i` / `a`.",
+          "type": "string"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "key"
+      ]
+    },
+    "RendererSpec": {
+      "description": "`[renderers]`: one thing the program draws or resolves.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique in the plugin (letters, digits, `-`, `_`); sent as `renderer` in `provide/render`.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Shown on the plugin page (\"Mermaid diagrams\").",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "fence": {
+          "description": "Code fence languages it draws (lowercase; ```` ```mermaid ````).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "inline": {
+          "description": "A regular expression for spans inside text it draws (`$…$`); the whole match is sent as `source`. Not inside code or links.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "links": {
+          "description": "Link schemes it resolves (`jira` for `jira:ABC-1` and `jira://ABC-1`): `provide/link`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "properties": {
+          "description": "Front-matter keys whose values it draws in a note's properties.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "TerminalLinkSpec": {
+      "description": "`[terminal_links]`: text in terminals that a click (⌘ / Ctrl held) runs a command for.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique in the plugin (letters, digits, `-`, `_`).",
+          "type": "string"
+        },
+        "pattern": {
+          "description": "A regular expression matched in each line Chad looks at (no program needed). Give this or `program = true`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "program": {
+          "description": "The program answers `provide/terminalLinks { line }` with the links in a line (2 s; the terminal never waits for it).",
+          "type": "boolean",
+          "default": false
+        },
+        "command": {
+          "description": "The command a click on a `pattern` match runs (one of the plugin's).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "args": {
+          "description": "Its arguments: strings may hold `$0` (the match) and `$1`…`$9` (its groups).",
+          "type": "array",
+          "items": true,
+          "default": []
+        },
+        "tooltip": {
+          "description": "Shown while the pointer is on a match.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "override": {
+          "description": "A match wins over Chad's own link where they overlap (a URL, an OSC 8 hyperlink, a `path:line`); without it Chad's own wins there.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "TerminalProfileSpec": {
+      "description": "`[terminal_profiles]`: a shell, an SSH target or a container in the new-terminal menu. Exactly one of `shell`, `ssh`, `container`.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique in the plugin (letters, digits, `-`, `_`).",
+          "type": "string"
+        },
+        "title": {
+          "description": "Its name in the menu (and in `terminal default_profile`).",
+          "type": "string"
+        },
+        "shell": {
+          "description": "A program to run (a path, or a name looked up on `PATH`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "ssh": {
+          "description": "`user@host` (or a `~/.ssh/config` host): `ssh -t <ssh>`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "container": {
+          "description": "A running container's name: `<engine> exec -it <container> <container_shell>`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "engine": {
+          "description": "`docker` (default) or `podman`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "container_shell": {
+          "description": "The shell inside the container (default `sh`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "args": {
+          "description": "Arguments: `shell`'s own (else its usual ones), or added after the `ssh` / container command.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "env": {
+          "description": "Environment variables for it.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "cwd": {
+          "description": "Folder it starts in: relative to the project, or `~/…`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title"
+      ]
+    },
+    "FileNestingSpec": {
+      "description": "`[file_nesting]`: files shown folded under another file of the same folder in the explorer (`app.ts` holding `app.js` and `app.js.map`).",
+      "type": "object",
+      "properties": {
+        "parent": {
+          "description": "A file name with at most one `*` (`*.ts`, `package.json`).",
+          "type": "string"
+        },
+        "children": {
+          "description": "File names nested under it: `${capture}` is what the parent's `*` matched, `${basename}` its whole name; `*` matches anything.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "parent",
+        "children"
+      ]
+    },
+    "TemplateSpec": {
+      "description": "`[templates]`: a new file from the explorer's New menu.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique in the plugin (letters, digits, `-`, `_`).",
+          "type": "string"
+        },
+        "title": {
+          "description": "Shown in the menu (\"React component\").",
+          "type": "string"
+        },
+        "path": {
+          "description": "The new file's path, relative to the folder it's made in, with `${name}` (what the user types): `${name}.tsx`, `${name}/index.ts`. Never absolute, never `..`.",
+          "type": "string"
+        },
+        "snippet": {
+          "description": "Its text, in snippet syntax (tab stops `$1`, placeholders `${1:x}`, choices `${1|a,b|}`, `$0`); `${name}` is the typed name.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "snippet_file": {
+          "description": "The snippet in a file of the plugin (relative to its folder).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "path"
+      ]
+    },
+    "SettingDef": {
+      "description": "One setting a plugin offers.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "description": "Its name in `plugins.<id>` (`hot_reload_on_save`).",
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "default": ""
+        },
+        "type": {
+          "$ref": "#/$defs/SettingType"
+        },
+        "default": {
+          "description": "Used until the user sets it (default: off, 0, empty, the first choice).",
+          "default": null
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ChoiceDef"
+          }
+        },
+        "min": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "max": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "step": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "items": {
+          "description": "`\"choice\"`: a list whose words are `choices`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "scope": {
+          "$ref": "#/$defs/SettingScope"
+        },
+        "deprecated": {
+          "description": "Why it's going away and what to use instead (shown on the Settings page and by `chad plugin check`; the value still works).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "group": {
+          "description": "A heading on the Settings page its settings sit under.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "order": {
+          "description": "Its place on the page (lower first; then declaration order).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64",
+          "default": null
+        },
+        "when": {
+          "description": "Shown only where this rule holds (facts: `exists`, `near`…).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "trusted_only": {
+          "description": "Not read from a restricted folder's `.chad/config.toml` (Chad 0.8.84; docs/design/WORKSPACE_TRUST.md §7.5): mark command lines, arguments that reach a shell and URLs that receive tokens. Default: `true` for `path`, else `false` (text and lists are never read from a restricted folder either: see trusted_only).",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "title",
+        "type"
+      ]
+    },
+    "SettingType": {
+      "description": "What a setting holds.",
+      "oneOf": [
+        {
+          "description": "On / off.",
+          "type": "string",
+          "const": "bool"
+        },
+        {
+          "description": "A whole number (`min`, `max`, `step`).",
+          "type": "string",
+          "const": "int"
+        },
+        {
+          "description": "Any number (`min`, `max`). API 1.0.",
+          "type": "string",
+          "const": "number"
+        },
+        {
+          "description": "Free text.",
+          "type": "string",
+          "const": "string"
+        },
+        {
+          "description": "A file or folder (free text; `~` is the home folder). API 1.0.",
+          "type": "string",
+          "const": "path"
+        },
+        {
+          "description": "One of `choices`.",
+          "type": "string",
+          "const": "choice"
+        },
+        {
+          "description": "A list of words (`\"--flavor\", \"dev\"`); with `items = \"choice\"`, each one of `choices`.",
+          "type": "string",
+          "const": "list"
+        },
+        {
+          "description": "Any TOML value (a table, a list of tables), sent as JSON. API 1.0.",
+          "type": "string",
+          "const": "json"
+        }
+      ]
+    },
+    "ChoiceDef": {
+      "description": "One of a choice setting's values.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "label": {
+          "description": "As shown (default: the value).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "value"
+      ]
+    },
+    "SettingScope": {
+      "description": "Where a setting may be set (B6).",
+      "oneOf": [
+        {
+          "description": "The user's config, or a project's `.chad/config.toml` over it.",
+          "type": "string",
+          "const": "user"
+        },
+        {
+          "description": "Expected to differ per project (said on the Settings page).",
+          "type": "string",
+          "const": "project"
+        },
+        {
+          "description": "Only the user's own config (paths to programs, tokens): a project's `.chad/config.toml` can't set it.",
+          "type": "string",
+          "const": "machine"
+        }
+      ]
+    },
+    "Defaults": {
+      "description": "The `defaults` table.",
+      "type": "object",
+      "properties": {
+        "languages": {
+          "description": "Per language id, the keys of the user's `languages.<id>`.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/LanguageDefaults"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "LanguageDefaults": {
+      "description": "One language's defaults: the keys of Chad's `languages.<id>` (a drift test in the app keeps the two the same).",
+      "type": "object",
+      "properties": {
+        "tabstop": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0
+        },
+        "shiftwidth": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0
+        },
+        "expandtab": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "format_on_save": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "code_actions_on_save": {
+          "description": "Code action kinds run when saving (`\"source.organizeImports\"`).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "inline_suggestions": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TaskDef": {
+      "description": "One task.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique in the plugin; a command's `task = \"<id>\"` runs it.",
+          "type": "string"
+        },
+        "label": {
+          "description": "As listed (default: the command line).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "group": {
+          "$ref": "#/$defs/TaskGroup",
+          "default": "other"
+        },
+        "default": {
+          "description": "The group's default: **Run build task** runs it without asking.",
+          "type": "boolean"
+        },
+        "exec": {
+          "description": "What runs: a `[tools]` id and arguments (expressions allowed).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExecSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "command": {
+          "description": "Or a shell line (`sh -c`, `cmd /C`), as in `.vscode/tasks.json`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cwd": {
+          "description": "Its folder, relative to the project (default: the project).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "env": {
+          "description": "Added to the environment.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "problem_matcher": {
+          "description": "`[problem_matchers]` ids or built-in ones (`\"$gcc\"`), one or a list: what it prints becomes Problems."
+        },
+        "when": {
+          "description": "Listed only where this holds (project facts).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "TaskGroup": {
+      "description": "Which \"Run … task\" command lists a task.",
+      "type": "string",
+      "enum": [
+        "build",
+        "test",
+        "run",
+        "clean",
+        "other"
+      ]
+    },
+    "ServiceSpec": {
+      "description": "`[services]`: a service this plugin's program answers (`service/call`).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Lowercase letters, digits, `-` and `.` (`\"web-panel\"`); unique in the plugin.",
+          "type": "string"
+        },
+        "version": {
+          "description": "Its version, semver (`\"1.2.0\"`; a whole number `N` is `N.0.0`, as before Chad 0.8.84). Raise the minor for what callers may newly rely on, the major for a breaking change (callers declare the range they need in `[uses] version`). Without one the service is unversioned: any range takes it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ServiceVersion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "description": "What it does (shown to authors of callers).",
+          "type": "string",
+          "default": ""
+        },
+        "schema": {
+          "description": "Its methods and events as JSON Schema (Chad 0.8.84): a `.json` file in the plugin (`\"schema/chart.json\"`) or an inline table. See `docs/plugins/guides/services-and-dependencies.md`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SchemaSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ServiceVersion": {
+      "description": "`[services] version`: a whole number (before 0.8.84) or semver text.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "SchemaSource": {
+      "description": "`[services] schema`: a file in the plugin, or the schema itself.",
+      "anyOf": [
+        {
+          "description": "A `.json` file, relative to the plugin's folder.",
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/ServiceSchema"
+        }
+      ]
+    },
+    "ServiceSchema": {
+      "description": "A service's schema document.",
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "description": "The JSON Schema dialect (ignored).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "methods": {
+          "description": "`service/request` methods, by name.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/MethodSchema"
+          }
+        },
+        "events": {
+          "description": "`service/notify` the provider sends its callers, by method.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/MessageSchema"
+          }
+        },
+        "notifications": {
+          "description": "`service/notify` callers send the provider, by method.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/MessageSchema"
+          }
+        },
+        "$defs": {
+          "description": "Shared definitions (`{ \"$ref\": \"#/$defs/<name>\" }`).",
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MethodSchema": {
+      "description": "One method: what it takes and what it answers (each absent: any JSON).",
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "params": true,
+        "result": true
+      },
+      "additionalProperties": false
+    },
+    "MessageSchema": {
+      "description": "One notification: its params (absent: any JSON).",
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "params": true
+      },
+      "additionalProperties": false
+    },
+    "UseSpec": {
+      "description": "`[uses]`: what this plugin needs from a service it calls, handed to the provider with every call (`options`), e.g. the network a web panel may reach.",
+      "type": "object",
+      "properties": {
+        "service": {
+          "description": "The service's id.",
+          "type": "string"
+        },
+        "options": {
+          "description": "The service's own options (any TOML table; the provider documents them). Read by Chad from this file, so a program can't widen them.",
+          "default": null
+        },
+        "version": {
+          "description": "The provider versions that work for you (Chad 0.8.84): a semver range, `\"^1.2\"`, `\">=1, <3\"`. Chad routes calls only to a provider in it, and says so when none is.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "timeout": {
+          "description": "How long a call may take by default, in seconds (Chad 0.8.84; default 120, at most 600). A call's `timeoutMs` overrides it.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0,
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "service"
+      ]
+    },
+    "DocumentSpec": {
+      "description": "`[documents]`: files the program turns into text for a normal buffer (`document/read`) and back on save (`document/write`).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique in the plugin; `document/read` names it, and its buffers have the context key `document:<id>`.",
+          "type": "string"
+        },
+        "files": {
+          "description": "File-name patterns (`*.ipynb`); no `/`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "language": {
+          "description": "The buffer's language until `document/read` says another.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "files"
+      ]
+    },
+    "ViewSpec": {
+      "description": "`[views]`: a tree or a surface in the side bar or the panel.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique in the plugin; `view/children` names it.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Its header (side bar) or tab (panel).",
+          "type": "string"
+        },
+        "kind": {
+          "description": "`tree` (rows from `view/children`) or `surface` (a surface of `surface`, opened with `surface/open`).",
+          "type": "string"
+        },
+        "place": {
+          "description": "`side` (the side bar, default) or `panel`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "icon": {
+          "description": "A Nerd Font glyph.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "surface": {
+          "description": "For `kind = \"surface\"`: one of the plugin's `[surfaces]` ids.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "buttons": {
+          "description": "For `kind = \"tree\"`: icon buttons in the section's header (at most 3), shown on hover and when it's selected; also in its menu.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ViewButtonSpec"
+          }
+        },
+        "actions": {
+          "description": "For `kind = \"tree\"`: more commands in the header's menu (`.` or a right click; at most 12).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ViewActionSpec"
+          }
+        },
+        "when": {
+          "description": "Only in projects where this rule holds (`exists('docker-compose.yml')`), read for the project (no file). Absent: wherever the plugin applies.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "kind"
+      ]
+    },
+    "ViewButtonSpec": {
+      "description": "A `[views] buttons` entry: an icon button in a view's header.",
+      "type": "object",
+      "properties": {
+        "icon": {
+          "description": "A Nerd Font glyph.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Its tooltip, and its words in the header's menu.",
+          "type": "string"
+        },
+        "command": {
+          "description": "The command it runs: one of yours (or an editor action).",
+          "type": "string"
+        },
+        "args": {
+          "description": "The command's `args` (any TOML value, sent as JSON); default `{ view }`.",
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "icon",
+        "title",
+        "command"
+      ]
+    },
+    "ViewActionSpec": {
+      "description": "A `[views] actions` entry: a command in a view's header menu.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "Its words in the menu.",
+          "type": "string"
+        },
+        "command": {
+          "description": "The command it runs.",
+          "type": "string"
+        },
+        "args": {
+          "description": "The command's `args`; default `{ view }`.",
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "command"
+      ]
+    },
+    "PanelSpec": {
+      "description": "`[panels]`: a UI kit panel in a place.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique in the plugin; `panel/open` names it.",
+          "type": "string"
+        },
+        "title": {
+          "description": "The tab's or section's title.",
+          "type": "string"
+        },
+        "place": {
+          "description": "`tab` (an editor tab), `side` (a section in the side bar's Views view), `bottom` (a tab in the bottom panel's Panels tab; `panel` is accepted), `settings` (the plugin page's Settings tab) or `modal` (a dialog).",
+          "type": "string"
+        },
+        "icon": {
+          "description": "One of Chad's icon names (or one glyph).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "when": {
+          "description": "Only in projects where this rule holds (as `[views] when`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "ui": {
+          "description": "A static tree in the plugin's folder (`.json` or `.toml`): shown with no program, until the program renders (Chad 0.8.84).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "companion": {
+          "description": "May show on the phone (the Chad companion, D6; Chad 0.8.84): drawn there with the companion's components (`companion`), its events sent back as `panel/event` with `source: \"companion\"`. `tab`, `side` and `bottom` panels only.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "place"
+      ]
+    },
+    "ContextSpec": {
+      "description": "`[contexts]`: a context key the plugin's program sets.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Letters, digits and `_`; written `<plugin id>.<id>` in `when` rules.",
+          "type": "string"
+        },
+        "description": {
+          "description": "Completes \"Only …\" on the Keybindings page (\"in a notebook's cell mode\").",
+          "type": "string",
+          "default": ""
+        },
+        "modal": {
+          "description": "While on and the editor has the keys, plain keys (letters, digits, Enter…) run the commands bound to them instead of typing; plain keys without a command do nothing (a notebook's command mode).",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "ProblemMatcherSpec": {
+      "description": "`[problem_matchers]`: how to read problems out of a task's output.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Named by `task/run { problemMatcher = \"<id>\" }` (letters, digits, `-`, `_`, `.`; not starting with `$`, which built-in ones use).",
+          "type": "string"
+        },
+        "source": {
+          "description": "The diagnostics' source label (`ruff`, `tsc`); default the id.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "file_location": {
+          "description": "How file names in the output are read: `relative` (default: to `base`, else the task's folder), `absolute`, or `autodetect` (relative if that file exists, else under the nearest folder above that has it, else as written).",
+          "$ref": "#/$defs/FileLocation",
+          "default": "relative"
+        },
+        "base": {
+          "description": "What relative names are relative to: a folder under the project (or absolute). Default: the task's `cwd`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "severity": {
+          "description": "Severity when the pattern has no `severity` group, or it says something unknown: `error` (default), `warning`, `info`, `hint`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "pattern": {
+          "description": "One pattern, or a list for problems spread over several lines.",
+          "$ref": "#/$defs/Patterns"
+        },
+        "background": {
+          "description": "For a watch task that never exits: the lines that begin and end a cycle of checking. Each cycle replaces the previous one's problems.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BackgroundSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "pattern"
+      ]
+    },
+    "FileLocation": {
+      "type": "string",
+      "enum": [
+        "relative",
+        "absolute",
+        "autodetect"
+      ]
+    },
+    "Patterns": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PatternSpec"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PatternSpec"
+          }
+        }
+      ]
+    },
+    "PatternSpec": {
+      "description": "One line's pattern. Group numbers say which capture holds what (0: the whole line). Lines and columns are 1-based, as tools print them.",
+      "type": "object",
+      "properties": {
+        "regexp": {
+          "description": "A regular expression (Rust `regex` syntax) matched against one line.",
+          "type": "string"
+        },
+        "file": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0,
+          "default": null
+        },
+        "line": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0,
+          "default": null
+        },
+        "column": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0,
+          "default": null
+        },
+        "end_line": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0,
+          "default": null
+        },
+        "end_column": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0,
+          "default": null
+        },
+        "location": {
+          "description": "`line`, `line,col` or `line,col,endLine,endCol` in one group.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0,
+          "default": null
+        },
+        "severity": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0,
+          "default": null
+        },
+        "code": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0,
+          "default": null
+        },
+        "message": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0,
+          "default": null
+        },
+        "loop": {
+          "description": "The last pattern only: every following line it matches is one more problem (with what the earlier patterns found).",
+          "type": "boolean",
+          "default": false
+        },
+        "optional": {
+          "description": "Chad's addition: a pattern after the first that may be missing.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "regexp"
+      ]
+    },
+    "BackgroundSpec": {
+      "type": "object",
+      "properties": {
+        "begins_pattern": {
+          "description": "A line matching this begins a cycle.",
+          "type": "string"
+        },
+        "ends_pattern": {
+          "description": "A line matching this ends it: files it reported nothing for are cleared.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "begins_pattern",
+        "ends_pattern"
+      ]
+    },
+    "ProviderDef": {
+      "description": "One `[providers]` entry.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/ProviderKind"
+        },
+        "for": {
+          "description": "The contribution it serves: a variable, tool, language server, debug adapter or test runner id of this plugin.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "languages": {
+          "description": "Document kinds (`hover`, `codeLens`, `inlineCompletion`): the languages it answers for (`\"*\"`: every language).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "enrich": {
+          "description": "`hover`: rewrite the language server's hover (the answer replaces it) instead of adding a section of its own.",
+          "type": "boolean",
+          "default": false
+        },
+        "when": {
+          "description": "Where it applies (B2); absent: wherever the plugin does.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ]
+    },
+    "ProviderKind": {
+      "description": "What a `[providers]` entry provides.",
+      "type": "string",
+      "enum": [
+        "variable",
+        "variable.choices",
+        "tool",
+        "server.settings",
+        "debug.configurations",
+        "debug.resolve",
+        "debug.adapter",
+        "tests",
+        "test.run",
+        "test.results",
+        "tasks",
+        "hover",
+        "codeLens",
+        "inlineCompletion"
+      ]
+    },
+    "AccountSpec": {
+      "description": "`[accounts]`: the most a plugin will ask of a provider (its scope ceiling, optional, recommended). Chad refuses scopes outside it (`-32012` with `data: { permission, scopes }`) before any question.",
+      "type": "object",
+      "properties": {
+        "provider": {
+          "description": "The provider (`github`); its `accounts:<provider>` permission must be listed too.",
+          "type": "string"
+        },
+        "scopes": {
+          "description": "Every scope it may ask for (a scope a listed one includes counts: `repo` covers `public_repo`).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "reason": {
+          "description": "Why, shown on its page and the consent question (≤ 200 characters).",
+          "type": "string",
+          "default": ""
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "provider"
+      ]
+    },
+    "AuthProviderSpec": {
+      "description": "`[auth_providers]`: a sign-in provider this plugin brings (Chad 0.8.84). Its presence makes the plugin the owner of the id here.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "`a-z0-9-`, at most 40; not a built-in or reserved id.",
+          "type": "string"
+        },
+        "label": {
+          "description": "What people see (\"Acme SSO\"); can't pass for a built-in provider.",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ProviderKindName"
+        },
+        "multiple_accounts": {
+          "description": "Several accounts at once (default true).",
+          "type": "boolean",
+          "default": true
+        },
+        "authorization_endpoint": {
+          "description": "`oauth`: where the browser signs in (needed for `loopback`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "token_endpoint": {
+          "description": "`oauth`: where codes and refresh tokens become tokens.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "device_authorization_endpoint": {
+          "description": "`oauth`: where a device code is asked for (needed for `device`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revocation_endpoint": {
+          "description": "`oauth`: where Chad revokes a token at sign-out (RFC 7009, no secret).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "userinfo_endpoint": {
+          "description": "`oauth`: who signed in (`GET` with the token; OIDC userinfo or the service's own \"me\").",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "account_id_field": {
+          "description": "The account's id in the userinfo answer (default: `sub`, else `id`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "account_label_field": {
+          "description": "Its name for people (default: `email`, `preferred_username`, `username`, `login`, `name`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "client_id": {
+          "description": "`oauth`: the app's public client id (no secret exists here).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "flows": {
+          "description": "`oauth`: the flows Chad may run, in order of preference (default: those whose endpoint is declared, loopback first).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FlowName"
+          }
+        },
+        "default_scopes": {
+          "description": "Scopes every sign-in asks for (identity, refresh: `openid`, `offline_access`).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scope_descriptions": {
+          "description": "Plain words for its scopes, shown on the consent card.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "loopback_port": {
+          "description": "A fixed loopback port, for providers that match the redirect's port exactly (`check` warns: another program could hold it).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "key_label": {
+          "description": "`key`: what the key is called (\"API token\").",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key_url": {
+          "description": "`key`: the \"Get a key\" page.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key_prefixes": {
+          "description": "`key`: a real key starts with one of these (a light check).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "kind"
+      ]
+    },
+    "ProviderKindName": {
+      "description": "What kind of sign-in (§4.1).",
+      "oneOf": [
+        {
+          "description": "Chad runs OAuth from the endpoints declared here.",
+          "type": "string",
+          "const": "oauth"
+        },
+        {
+          "description": "Chad asks for a key.",
+          "type": "string",
+          "const": "key"
+        },
+        {
+          "description": "The plugin's program runs the sign-in (`provide/authSignIn`).",
+          "type": "string",
+          "const": "program"
+        }
+      ]
+    },
+    "FlowName": {
+      "description": "An OAuth flow Chad runs.",
+      "oneOf": [
+        {
+          "description": "The browser comes back to Chad on 127.0.0.1 (RFC 8252, PKCE).",
+          "type": "string",
+          "const": "loopback"
+        },
+        {
+          "description": "A code the user enters on the provider's page (RFC 8628).",
+          "type": "string",
+          "const": "device"
+        }
+      ]
+    },
+    "FileSystemSpec": {
+      "description": "`[file_systems]`: a scheme whose files the plugin's program serves (Chad 0.8.84). Needs a `program`.",
+      "type": "object",
+      "properties": {
+        "scheme": {
+          "description": "2-32 characters `a-z0-9+.-`, a letter first; not reserved.",
+          "type": "string"
+        },
+        "label": {
+          "description": "Its name in messages and menus (\"Amazon S3\"); default: the scheme.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "readonly": {
+          "description": "Every file is read-only (`true`, or the reason to show).",
+          "$ref": "#/$defs/Readonly",
+          "default": false
+        },
+        "case_sensitive": {
+          "description": "Paths differ by case (default true); `false`: compared folded.",
+          "type": "boolean",
+          "default": true
+        },
+        "watch": {
+          "description": "The program sends `fs/didChange` for files Chad watches.",
+          "type": "boolean",
+          "default": false
+        },
+        "conditional_writes": {
+          "description": "The program refuses a write whose `expect` doesn't match (`changed`); else Chad checks with `fs/stat` first.",
+          "type": "boolean",
+          "default": false
+        },
+        "autosave": {
+          "description": "Autosave may write its files (also needs the user's `editor autosave_virtual`).",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "scheme"
+      ]
+    },
+    "Readonly": {
+      "description": "`readonly = true | false | \"reason\"`.",
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "VariableDef": {
+      "description": "One `[variables]` entry: a value the user picks (or the program answers), remembered by Chad and usable as `${var:<id>}`.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Letters, digits, `_`, `-` (no dots).",
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/VariableType"
+        },
+        "persist": {
+          "$ref": "#/$defs/Persist"
+        },
+        "choices": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ChoicesSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "default": {
+          "description": "Nothing picked: `\"provider\"` (asked with `provide/variable`), or a value (strings may hold expressions).",
+          "default": null
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VariableStatus"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "when": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "display": {
+          "description": "`\"picker\"` (default) or `\"menu\"`: how its choices are offered.",
+          "$ref": "#/$defs/Display"
+        },
+        "actions": {
+          "description": "Commands of the plugin offered after the choices (`\"custom_model\"` → \"Custom model id…\"): their ids in `[commands]`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title"
+      ]
+    },
+    "VariableType": {
+      "description": "A variable's value type (B1 typing: `${var:x}` is this type).",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "string",
+            "number",
+            "bool",
+            "list",
+            "object"
+          ]
+        },
+        {
+          "description": "A file or folder.",
+          "type": "string",
+          "const": "path"
+        }
+      ]
+    },
+    "Persist": {
+      "description": "Where Chad remembers the user's pick.",
+      "oneOf": [
+        {
+          "description": "Per project folder (default).",
+          "type": "string",
+          "const": "project"
+        },
+        {
+          "description": "The same for every project.",
+          "type": "string",
+          "const": "global"
+        },
+        {
+          "description": "Not remembered: asked again each session.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "In the plugin's declared setting of the same id (`plugins.<id>` in config.toml): the Settings page and the variable show one value (Chad 0.8.84).",
+          "type": "string",
+          "const": "setting"
+        }
+      ]
+    },
+    "ChoicesSpec": {
+      "description": "`choices`: `\"provider\"` (asked with `provide/variableChoices`) or a fixed list.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VariableChoice"
+          }
+        }
+      ]
+    },
+    "VariableChoice": {
+      "description": "A variable's fixed choices.",
+      "type": "object",
+      "properties": {
+        "value": true,
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "value"
+      ]
+    },
+    "VariableStatus": {
+      "description": "A variable's status item (click: pick).",
+      "type": "object",
+      "properties": {
+        "text": {
+          "description": "Expressions: `${value}`, `${value.label}`.",
+          "type": "string"
+        },
+        "tooltip": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "when": {
+          "description": "Shown while this rule holds for the file in front (`lang:python`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "priority": {
+          "description": "As `ui/status`'s: which of the plugin's items keep the two places and stay longest when the bar is narrow (Chad 0.8.84).",
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "short": {
+          "description": "Shorter text for a narrow bar, with the same expressions as `text` (Chad 0.8.84).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ]
+    },
+    "Display": {
+      "description": "How a variable's choices are offered when its status item (or its command) is clicked.",
+      "oneOf": [
+        {
+          "description": "The picker (default).",
+          "type": "string",
+          "const": "picker"
+        },
+        {
+          "description": "A menu at the click, the current choice ticked, then `actions`; more than `MENU_MAX_CHOICES` choices use the picker (Chad 0.8.84).",
+          "type": "string",
+          "const": "menu"
+        }
+      ]
+    },
+    "RootStrategy": {
+      "description": "How the workspace root is chosen from root_markers.",
+      "oneOf": [
+        {
+          "description": "The nearest ancestor containing the first marker; if none does, the nearest containing the second marker, and so on.",
+          "type": "string",
+          "const": "nearest"
+        },
+        {
+          "description": "The *outermost* ancestor containing the first marker (e.g. the Cargo workspace rather than the member crate); later markers fall back to the nearest match as with `Nearest`.",
+          "type": "string",
+          "const": "outermost"
+        }
+      ]
+    },
+    "LanguageServerConfig": {
+      "required": [
+        "id"
+      ],
+      "title": "LanguageServerConfig",
+      "description": "How to start and talk to one language server. Pure data: deserializable from a plugin manifest's `[language_servers]` table with these field names (all but `id` optional).\n\n# Command candidates\n\n`candidates` are tried in order; the first that resolves to an existing executable file is started with `args`. Each candidate is a template:\n\n| Syntax | Meaning | |---|---| | `${root}` | the workspace root | | `${home}` | the user's home directory (`~/` at the start also works) | | `${which:NAME}` | full path of `NAME` from `PATH`, then well-known install dirs (`~/.cargo/bin`, mason, `~/.local/bin`, mise shims, pub-cache, homebrew, ...) | | `${which-dir:NAME}` | the directory containing `NAME` as found by `which`, *after following symlinks* (`flutter` -> `~/develop/flutter/bin`) | | `${mise:NAME}` | `mise which NAME`, run in the root | | `${node-bin:NAME}` | the nearest `node_modules/.bin/NAME` walking up from the root | | `${env:VAR}` | an environment variable (project overrides first) |\n\nA candidate that is a bare name (no `/`, after expansion) uses the default lookup: `node_modules/.bin`, then `which`, then `mise which`. Relative paths are taken relative to the root. A candidate whose variables can't be resolved (or whose path isn't an executable file) is skipped.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable identifier, e.g. `\"dart\"`, `\"rust-analyzer\"`.",
+          "type": "string"
+        },
+        "exec": {
+          "description": "What it runs: `{ tool = \"<[tools] id>\", args }` or `{ path, args }` (docs/PLUGIN_API_V1.md B3). Filled into the lookup keys (`candidates`, `args`…) when the manifest loads.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExecSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidates": {
+          "description": "Ordered executable templates; the first that resolves wins.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "args": {
+          "description": "Arguments for the resolved executable.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "candidate_args": {
+          "description": "Arguments for specific candidates (keyed by the candidate template), replacing `args` when that candidate wins — e.g. a project's `tsgo` (`--lsp --stdio`) before `typescript-language-server`.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "languages": {
+          "description": "LSP language ids this server handles (`\"dart\"`, `\"typescriptreact\"`), matched verbatim against the id passed to find.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "root_markers": {
+          "description": "Files/dirs marking the workspace root, in priority order.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "root_strategy": {
+          "description": "How `root_markers` pick the root.",
+          "$ref": "#/$defs/RootStrategy",
+          "default": "nearest"
+        },
+        "client_capabilities": {
+          "description": "Merged into the client capabilities we announce (`experimental`, …)."
+        },
+        "install": {
+          "description": "How Chad installs the server itself when no candidate is found (`language_servers.install`: `npm` package + `bin`). See `InstallSpec`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InstallSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "initialization_options": {
+          "description": "Sent as `initializationOptions`."
+        },
+        "settings": {
+          "description": "Answered to `workspace/configuration` (by section) and sent with `workspace/didChangeConfiguration`. Strings may use the candidate templates (`${root}`, `${var:PLUGIN.NAME}`, …): filled in when sent, left out when they can't be (expand_settings)."
+        },
+        "priority": {
+          "description": "Among several servers for a file, higher goes first: it answers single-answer requests (hover, rename, format…) when it can, and its completions and code actions come first. Ties: the later registered first.",
+          "type": "integer",
+          "format": "int32",
+          "default": 0
+        },
+        "disable": {
+          "description": "Features not to use from this server (another one does them): `\"formatting\"`, `\"hover\"`, `\"diagnostics\"`, … (see `FEATURES`) or raw capability names.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "when": {
+          "description": "Start the server for a file only where this rule holds (`near('biome.json') | near_contains('package.json', /\"eslintConfig\"/)`): `near` looks in the file's folder and every folder above it, `exists` / `contains` in the server's root, `lang:<id>` is the file's language. Absent: always. For tools only some projects use (a linter with its own config file). Was `start_if_any`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "client_commands": {
+          "description": "Command ids (`*` matches any run of characters: `\"java.*\"`) the server expects the *client* to run: a code lens's, code action's or code action on save's command with one of these ids goes to the declaring plugin's program (`languageServer/clientCommand`) instead of `workspace/executeCommand`. See `is_client_command`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "forward": {
+          "description": "Server-to-client methods (notifications and requests; `*` globs: `\"language/*\"`) passed on to the declaring plugin's program (`languageServer/didReceive`). Notifications Chad handles itself are still handled and also passed on; requests Chad answers (`CHAD_ANSWERS`) are never passed on. See `forwards`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "auto_insert": {
+          "description": "The server's own request for closing tags and adding attribute quotes as you type (VS Code's HTML extension: `\"html/autoInsert\"`). After `>` or `/` (`kind: \"autoClose\"`) or `=` (`\"autoQuote\"`) Chad sends it with `{ textDocument, position, kind }` and inserts the snippet it answers (`$0</div>`, `=\"$1\"`) at the cursor.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "untrusted": {
+          "description": "Safe to start in a restricted folder (Chad 0.8.84; docs/design/WORKSPACE_TRUST.md §7.3): started from the user's own install (lookups skip the project's programs) with `untrusted_settings` and `untrusted_initialization_options` merged over its own. Default `false`: not started there.",
+          "type": "boolean"
+        },
+        "untrusted_settings": {
+          "description": "Merged over `settings` in a restricted folder (rust-analyzer: build scripts, proc macros and check on save off)."
+        },
+        "untrusted_initialization_options": {
+          "description": "Merged over `initialization_options` in a restricted folder. A string with names in it (`\"${which-dir:tsc}/../lib\"`) that can't be filled in there keeps the server from starting: the overlay is what makes it safe."
+        },
+        "untrusted_env": {
+          "description": "Environment variables set over the server's in a restricted folder (Chad 0.8.84): rust-analyzer's `RUSTUP_TOOLCHAIN = \"${rustup-default}\"` (the user's toolchain, not the project's `rust-toolchain.toml`) and `RUSTC_WRAPPER = \"\"` (not the project's `.cargo/config.toml` wrapper). Values are templates like `candidates`; `\"\"` sets the variable empty. One that can't be filled in keeps the server from starting there.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "untrusted_args": {
+          "description": "Arguments added after the server's own in a restricted folder (Chad 0.8.84): lua-language-server's `--configpath=${plugin.dir}/restricted.json`, settings that win over the project's `.luarc.json`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "schemes": {
+          "description": "Virtual-file schemes it also gets documents of (Chad 0.8.84; docs/design/VIRTUAL_FILES.md §13): `didOpen` carries the URI as is (`s3://b/k.yaml`). Absent: local files only (most servers read neighbours from disk).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Discovery": {
+      "description": "How tests are found: regexes (the default), or the plugin's program (`program = true`: Chad asks it `tests/discover`).",
+      "type": "object",
+      "properties": {
+        "program": {
+          "description": "The plugin's program finds the tests (`tests/discover`), for parametrized, generated and class-based tests regexes can't see. The regex keys are then unused (`separator` still joins a JUnit report's classname and name when matching results).",
+          "type": "boolean",
+          "default": false
+        },
+        "test": {
+          "description": "Regex for a test declaration line; capture group 1 is the test name (e.g. `^\\s*(?:test|testWidgets)\\(\\s*'\"'\"`).",
+          "type": "string",
+          "default": ""
+        },
+        "group": {
+          "description": "Optional regex for a group/suite line; capture group 1 is the group name. Groups nest (see nesting).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "attribute": {
+          "description": "Optional attribute regex that must match on the same or one of the preceding attribute_window lines for a `test` match to count (Rust: `)?test\\b` with test `fn\\s+(\\w+)`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "attribute_window": {
+          "description": "How many lines above a `test` match an `attribute` may be (default 3).",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0,
+          "default": 3
+        },
+        "separator": {
+          "description": "Joins group names and the test name into the full name (default `\" \"`, which is what `dart test` uses; `\"` for Rust modules).",
+          "type": "string",
+          "default": " "
+        },
+        "nesting": {
+          "description": "How the extent of a test/group is determined (default braces).",
+          "$ref": "#/$defs/Nesting",
+          "default": "braces"
+        },
+        "quotes": {
+          "description": "Characters delimiting string literals, skipped when counting brackets (default `\"'` plus backtick). Strings must close on the same line. Rust should use `\"\\\"\"` only, since `'` starts lifetimes; char literals shaped `'x'` / `'\\x'` are always skipped.",
+          "type": "string",
+          "default": "\"'`"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Nesting": {
+      "description": "How the end of a test or group is found.",
+      "oneOf": [
+        {
+          "description": "Bracket depth (`(){}` outside strings and comments): an item ends where the depth returns to the level of its declaration line.",
+          "type": "string",
+          "const": "braces"
+        },
+        {
+          "description": "Indentation (Python-like): an item ends before the next non-blank line indented no deeper than its declaration.",
+          "type": "string",
+          "const": "indent"
+        }
+      ]
+    },
+    "OutputFormat": {
+      "description": "The output format of a runner.",
+      "oneOf": [
+        {
+          "description": "`dart test` / `flutter test` with `--reporter json` (one JSON event per line).",
+          "type": "string",
+          "const": "dart-json"
+        },
+        {
+          "description": "Rust libtest's default (pretty) output, as printed by `cargo test`.",
+          "type": "string",
+          "const": "libtest"
+        },
+        {
+          "description": "No parsing: the exit status decides for every targeted test.",
+          "type": "string",
+          "const": "exit-code"
+        },
+        {
+          "description": "A JUnit XML report the runner writes to `report` (pytest `--junitxml`, jest-junit, gotestsum, Surefire, PHPUnit, testthat, cargo-nextest, ...), read after the run.",
+          "type": "string",
+          "const": "junit-xml"
+        },
+        {
+          "description": "The plugin's program reads the output (and `report`, if set) and answers `test/parse` with per-test results.",
+          "type": "string",
+          "const": "plugin"
+        }
+      ]
+    },
+    "DebugTest": {
+      "description": "How a runner's tests start under a debugger: a launch configuration for one of the `[debug_adapters]`, with the run templates' variables.",
+      "type": "object",
+      "properties": {
+        "adapter": {
+          "description": "The debug adapter's id (`[debug_adapters] id`).",
+          "type": "string",
+          "default": ""
+        },
+        "configuration": {
+          "description": "The launch arguments (as a launch configuration's `arguments`); every string may use the run templates' variables, plus `${program}` (see `program_args`).",
+          "default": null
+        },
+        "program_args": {
+          "description": "Optional: arguments for the runner's own program, run first in the run folder (e.g. a build that prints the test binary); its output gives `${program}` through `program_pattern`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "program_pattern": {
+          "description": "Regexes tried in order on that output; the first match's group 1 is `${program}`. `${filestem}` and `${name}` in them are the file's and test's (escaped).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false
+    },
+    "CoverageFormat": {
+      "description": "A coverage report's format.",
+      "oneOf": [
+        {
+          "description": "LCOV tracefile (`SF:`, `DA:`, `BRDA:`, `end_of_record`).",
+          "type": "string",
+          "const": "lcov"
+        },
+        {
+          "description": "Cobertura XML (`<coverage><packages><package><classes><class filename>`).",
+          "type": "string",
+          "const": "cobertura"
+        }
+      ]
+    },
+    "TestPlan": {
+      "description": "Who decides a run's command line.",
+      "oneOf": [
+        {
+          "description": "The runner's `run_all` / `run_file` / `run_nearest`.",
+          "type": "string",
+          "const": "declared"
+        },
+        {
+          "description": "`provide/testRun`.",
+          "type": "string",
+          "const": "provider"
+        }
+      ]
+    },
+    "TestRunnerConfig": {
+      "additionalProperties": false,
+      "title": "TestRunnerConfig",
+      "description": "One test runner (e.g. `flutter test`, `cargo test`), as declared by a plugin manifest. Every field has a default so manifests only spell out what they need.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique id, e.g. `\"flutter-test\"`, `\"cargo-test\"`.",
+          "type": "string",
+          "default": ""
+        },
+        "languages": {
+          "description": "Editor language ids this runner handles (e.g. `\"dart\"`).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "file_patterns": {
+          "description": "Globs selecting test files. A pattern without `/` is matched against the file name (`\"*_test.dart\"`, `\"*.rs\"`); a pattern with `/` is matched against every trailing run of path components (`\"test/**/*.dart\"` matches `/any/where/test/a/b.dart`). Empty = any file of a matching language.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "discovery": {
+          "description": "How to find tests in a file's text.",
+          "$ref": "#/$defs/Discovery",
+          "default": {
+            "program": false,
+            "test": "",
+            "group": null,
+            "attribute": null,
+            "attribute_window": 3,
+            "separator": " ",
+            "nesting": "braces",
+            "quotes": "\"'`"
+          }
+        },
+        "exec": {
+          "description": "What it runs: `{ tool = \"<[tools] id>\", args }` or `{ path, args }` (docs/PLUGIN_API_V1.md B3). Filled into the lookup keys (`candidates`, `args`…) when the manifest loads.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExecSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidates": {
+          "description": "Program candidates tried in order, with the template syntax of `resolve_candidate` (`${root}`, `${home}`, `${mise:NAME}`, `${which:NAME}`, `${which-dir:NAME}`, `${env:VAR}`, bare names looked up on PATH and well-known dirs).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "run_all": {
+          "description": "Arguments for \"run all tests\". See template for variables.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "run_file": {
+          "description": "Arguments for \"run this file\".",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "run_nearest": {
+          "description": "Arguments for \"run the nearest test or group\".",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "format": {
+          "description": "How to parse the runner's output.",
+          "$ref": "#/$defs/OutputFormat",
+          "default": "exit-code"
+        },
+        "report": {
+          "description": "Where the runner writes its report (`junit-xml`; optional for `plugin`), as a template: `${tmp}` is a fresh folder Chad makes for each run and deletes after reading it, so the default `\"${tmp}/report.xml\"` is right for tools that take the path as an argument (`--junitxml=${report}`). A path outside `${tmp}` (a tool's fixed output; relative to the run directory) is read only if the run wrote it, and never deleted.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "env": {
+          "description": "Extra environment for the test process (on top of set_env).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "root_markers": {
+          "description": "Files marking the directory to run in: the nearest ancestor of the test file containing one of these (e.g. `\"pubspec.yaml\"`, `\"Cargo.toml\"`). Falls back to root.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "when": {
+          "description": "Only where this rule holds, read in the runner's root (the folder `root_markers` found), e.g. `contains('pubspec.yaml', /(?m)^\\s+sdk:\\s*flutter\\b/)` to tell a Flutter app from a plain Dart package. Runners whose rule holds are preferred over runners without one; a runner whose rule fails never applies. Was `root_requires`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "debug": {
+          "description": "How to debug a test (Debug test in the Tests view and the gutter); without it, tests can only be run.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DebugTest"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "coverage_args": {
+          "description": "Extra arguments for a run with coverage (\"Run with coverage\"): where an argument is exactly `${coverage}`, else at the end (before a lone `--`). Empty: the runner can't run with coverage.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "coverage_report": {
+          "description": "Where a run with coverage writes its report (`${coverage_report}`), a template like `report`: `\"${tmp}/coverage.xml\"`. Read after the run; LCOV or Cobertura XML (see `coverage_format`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "coverage_format": {
+          "description": "The report's format: `\"lcov\"` or `\"cobertura\"`; default: told from its content.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CoverageFormat"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "plan": {
+          "description": "`\"provider\"`: before each run Chad asks the program `provide/testRun` for the arguments (Chad still runs the program and reads its results), or the program runs the tests itself and streams `tests/result` (`{ handled: true }`). API 1.0.",
+          "$ref": "#/$defs/TestPlan",
+          "default": "declared"
+        }
+      }
+    },
+    "LaunchConfig": {
+      "description": "A named launch configuration (VS Code `launch.json` style).\n\nString values anywhere inside `arguments` (and `pre_launch`) are expanded at launch time; see `LaunchContext` for the variables.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Display name, e.g. `\"Flutter: Launch\"`.",
+          "type": "string"
+        },
+        "request": {
+          "description": "`\"launch\"` or `\"attach\"`.",
+          "type": "string",
+          "default": "launch"
+        },
+        "arguments": {
+          "description": "The adapter-specific `launch`/`attach` arguments. `type`, `name` and `request` are added when absent."
+        },
+        "preLaunch": {
+          "description": "A shell command (`sh -c`) run in the root before the adapter starts, e.g. `\"cargo build\"`. Its output is streamed as Output with category `\"build\"`; a non-zero exit aborts the session.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "AdapterCommand": {
+      "description": "A fallback command line for an adapter (commands).",
+      "type": "object",
+      "properties": {
+        "program": {
+          "description": "Executable template (same syntax as candidates).",
+          "type": "string"
+        },
+        "args": {
+          "description": "Argument templates: `${root}`, `${home}`, `${env:X}`, `${which:X}`, ... and `${port}` for server adapters. The command is skipped when a variable doesn't resolve.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "requires": {
+          "description": "Files (templates) that must exist for the command to be used, e.g. the script it runs.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "program"
+      ]
+    },
+    "ServerConfig": {
+      "description": "How to reach a server-mode adapter (server).\n\n```toml debug_adapters.server # host = \"127.0.0.1\" # default # port = 8123 # default: a free port chosen per session # connect_timeout_ms = 10000 ```\n\nWith no `candidates`/`commands` at all, chad only connects to `host:port` (an adapter the user started).",
+      "type": "object",
+      "properties": {
+        "host": {
+          "description": "Host to connect to (default `127.0.0.1`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "port": {
+          "description": "Fixed port (default: a free one, passed as `${port}`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "connect_timeout_ms": {
+          "description": "How long to wait for the adapter to accept connections (default 10s).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "Compound": {
+      "description": "A compound launch: several configurations started together (VS Code's `launch.json` `compounds`, or a manifest's `[debug_adapters.compounds]`).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Shown in the configuration picker.",
+          "type": "string"
+        },
+        "configurations": {
+          "description": "The configurations' names, started in this order. In `launch.json` an entry may also be `{ \"name\": …, \"folder\": … }` (the folder is ignored: Chad has one root).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stop_all": {
+          "description": "Stopping one of them (by hand) stops them all. A session that ends by itself (or crashes) leaves the others running, as in VS Code.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "configurations"
+      ]
+    },
+    "DebugAdapterConfig": {
+      "required": [
+        "id"
+      ],
+      "title": "DebugAdapterConfig",
+      "description": "How to start one debug adapter. Pure data: deserializable from a plugin manifest's `[debug_adapters]` table with these field names (all but `id` optional).\n\n`candidates` use exactly the template syntax of `candidates` (`${root}`, `${home}`, `${which:X}`, `${which-dir:X}`, `${mise:X}`, `${node-bin:X}`, `${env:X}`, bare names); the first that resolves to an executable is started with `args` in the project root, speaking DAP over stdio, or over TCP when `server` is set. When no candidate resolves, `commands` are tried (full command lines, e.g. `node .../dapDebugServer.js ${port}`).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable identifier (`\"dart\"`, `\"flutter\"`, `\"lldb\"`); also sent as `adapterID` and as the `type` of launch arguments.",
+          "type": "string"
+        },
+        "languages": {
+          "description": "Editor language ids this adapter debugs.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "exec": {
+          "description": "What it runs: `{ tool = \"<[tools] id>\", args }` or `{ path, args }` (docs/PLUGIN_API_V1.md B3). Filled into the lookup keys (`candidates`, `args`…) when the manifest loads.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExecSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidates": {
+          "description": "Ordered executable templates; the first that resolves wins.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "args": {
+          "description": "Arguments for the resolved executable.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "vscode_types": {
+          "description": "`.vscode/launch.json` configurations whose `type` is one of these (or `id`) belong to this adapter (e.g. `\"lldb\", \"lldb-dap\", \"codelldb\"`).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "configurations": {
+          "description": "Named launch configurations offered for the adapter's languages.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LaunchConfig"
+          },
+          "default": []
+        },
+        "when": {
+          "description": "Only offer the adapter where this rule holds (`contains('pubspec.yaml', /sdk: flutter/)`): facts are read in the project root. Absent: always. Was `root_requires`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "commands": {
+          "description": "Fallback command lines tried, in order, after `candidates`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AdapterCommand"
+          }
+        },
+        "server": {
+          "description": "The adapter is a TCP server (vscode-js-debug's `dapDebugServer`, `codelldb --port`): chad picks a free port, substitutes `${port}` in the arguments, starts the adapter and connects to it. Child sessions (`startDebugging`) open further connections to the same server.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ServerConfig"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type_map": {
+          "description": "Rewrites of the `type` launch argument, e.g. `{ node = \"pwa-node\" }` so `.vscode/launch.json` entries of `\"type\": \"node\"` reach js-debug under the type it understands.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "install": {
+          "description": "How Chad installs the adapter itself when none of the above is found (see `InstallSpec`); a command can point into it with `${installed:<id>}`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InstallSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resolve": {
+          "description": "Before every launch with this adapter, your plugin's program is asked to fill in the configuration (`debug/resolveConfiguration`; it answers the configuration to launch, or `null` to cancel).",
+          "type": "boolean"
+        },
+        "forward_events": {
+          "description": "Adapter events (ones Chad doesn't handle itself) passed on to your plugin's program as `debug/event` (`\"dart.debuggerUris\"`).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "compounds": {
+          "description": "Compound launches offered with the configurations: several of them (by name: this adapter's, another's, or the project's `launch.json`) started together.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Compound"
+          }
+        },
+        "types": {
+          "description": "API 1.0: launch.json `type`s that are this adapter's (was `vscode_types`; read into it when the manifest loads).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "type_aliases": {
+          "description": "API 1.0: `type` rewrites (`{ node = \"pwa-node\" }`; was `type_map`).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "transport": {
+          "description": "API 1.0: `\"stdio\"` (default) or `\"tcp\"` (the adapter is a server: `${debug.port}` is a free port; without `exec`, connect only). With `connect`, was `server`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "connect": {
+          "description": "API 1.0: where a `tcp` adapter listens (`host`, `port`, `connect_timeout_ms`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ServerConfig"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Transport": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "codex",
+            "claude",
+            "acp"
+          ]
+        },
+        {
+          "description": "An adapter speaking Chad's agent protocol on stdio (built with Chad's agent SDK); `runtime` says how it runs.",
+          "type": "string",
+          "const": "chad"
+        }
+      ]
+    },
+    "Runtime": {
+      "description": "How a `chad` adapter runs.",
+      "oneOf": [
+        {
+          "description": "`command` is a program (any language).",
+          "type": "string",
+          "const": "native"
+        },
+        {
+          "description": "`command0` is a JavaScript bundle (`.mjs`, `.js`) in the package, run by Chad's own JavaScript runtime (no Node.js needed).",
+          "type": "string",
+          "const": "js"
+        }
+      ]
+    },
+    "InstallMethod": {
+      "description": "One way to install an agent: a shell one-liner run in Chad's terminal.",
+      "type": "object",
+      "properties": {
+        "os": {
+          "description": "`macos`, `linux` or `windows`; none: any system.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "label": {
+          "type": "string"
+        },
+        "command": {
+          "type": "string"
+        },
+        "recommended": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "command"
+      ]
+    },
+    "UsageSpec": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "description": "Program and arguments, printing JSON on stdout. `${plugin.dir}` is the plugin's folder; the program is found like the agent's own.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "exec": {
+          "description": "The program as `{ path, args }` instead of `command` (filled into `command` when the manifest loads).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExecSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "format": {
+          "description": "`chad` (Chad's usage format, the default) or `json` (read with pointers).",
+          "$ref": "#/$defs/UsageFormat",
+          "default": "chad"
+        },
+        "refresh": {
+          "description": "Seconds a report stays fresh (default 300, at least 60).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0,
+          "default": null
+        },
+        "plan": {
+          "description": "`json` format: JSON pointer to the plan's name (`/plan/name`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "windows": {
+          "description": "`json` format: the windows to read.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WindowMap"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false
+    },
+    "UsageFormat": {
+      "type": "string",
+      "enum": [
+        "chad",
+        "json"
+      ]
+    },
+    "WindowMap": {
+      "description": "One window of a `json`-format report: text fields as is, the rest JSON pointers into the command's output.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "description": "Shown name (\"Monthly\", \"Premium requests\").",
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "period": {
+          "description": "`day`, `week` or `month` (or minutes as a number in text).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "unit": {
+          "description": "What `used`/`limit` count (\"requests\", \"credits\").",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "used_percent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "remaining_percent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "used": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "limit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "resets_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "label"
+      ]
+    },
+    "AssistSpec": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "description": "Program and arguments; an argument holds the question as `${prompt}` (as is) or `${prompt_json}` (a JSON string, quotes included). `${plugin.dir}` is the plugin's folder; the program is found like the agent's own.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "answer": {
+          "description": "JSON pointer to the answer in the command's output (`/data/text`); none: the output is the answer.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "error": {
+          "description": "JSON pointer to why, when the command fails printing JSON (`/message`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "command"
+      ]
+    },
+    "ProviderDescriptor": {
+      "required": [
+        "id",
+        "name",
+        "transport"
+      ],
+      "title": "ProviderDescriptor",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "default": ""
+        },
+        "icon": {
+          "type": "string",
+          "default": ""
+        },
+        "transport": {
+          "$ref": "#/$defs/Transport"
+        },
+        "runtime": {
+          "description": "`chad` adapters: how `command` runs.",
+          "$ref": "#/$defs/Runtime",
+          "default": "native"
+        },
+        "command": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "exec": {
+          "description": "The program as `{ path, args }` instead of `command` (filled into `command` when the manifest loads).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExecSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "env": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "auth_method": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "setup": {
+          "type": "string",
+          "default": ""
+        },
+        "npm_package": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "update_command": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "install": {
+          "description": "Ways to install the agent (shown with Install when it's missing).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InstallMethod"
+          },
+          "default": []
+        },
+        "login_command": {
+          "description": "Shell command that signs in (run in Chad's terminal).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "docs_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "search_paths": {
+          "description": "Extra folders to look for the program in (`~`, `${platform.os}`, `${platform.arch}` filled in).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "env_secrets": {
+          "description": "API-key environment variables: asked for once, kept owner-only, passed to the agent.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "version_args": {
+          "description": "Arguments that make the program print its version.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "--version"
+          ]
+        },
+        "github_repo": {
+          "description": "`owner/repo` whose latest GitHub release is the latest version (when npm isn't there).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "usage": {
+          "description": "How to read the agent's plan usage (optional; see `usage`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UsageSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "assist": {
+          "description": "How to answer quick questions (writing help) for an ACP agent, which has no way to over ACP (optional; see `assist_command`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AssistSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "agent_program": {
+          "description": "`chad` adapters that drive an agent's own CLI: that program (found like `command`'s, `search_paths` too). Install state, version and update checks use it, and the adapter (and the manifest's own commands) get its path in `AGENT_PROGRAM_ENV`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "description": "A Chad Code plugin manifest. Guide: `chad plugin docs`."
+}

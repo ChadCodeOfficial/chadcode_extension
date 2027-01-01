@@ -1,0 +1,3 @@
+Copied from chad-code sdk/plugin-typescript/src by scripts/vendor-sdk.mjs.
+Don't edit: re-run the script.
+Files: colors.ts, connection.ts, documents.ts, fs.ts, index.ts, language.ts, plugin.ts, protocol.generated.ts, protocol.ts, script.ts, suggest.ts, testing-panels.ts, testing.ts, ui-held.ts, ui-panel.ts, ui-patch.ts, ui-rules.generated.ts, ui-rules.ts, ui.ts

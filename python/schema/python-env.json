@@ -1,0 +1,85 @@
+{
+  "description": "The project's Python interpreter: get it, list the ones found, let the user pick one, install packages into it",
+  "methods": {
+    "getActive": {
+      "description": "The interpreter the project uses now",
+      "params": { "type": "object" },
+      "result": { "$ref": "#/$defs/Env" }
+    },
+    "list": {
+      "description": "The interpreters found on this computer, the project's first",
+      "params": { "type": "object" },
+      "result": {
+        "type": "object",
+        "properties": { "interpreters": { "type": "array", "items": { "$ref": "#/$defs/Found" } } },
+        "required": ["interpreters"]
+      }
+    },
+    "select": {
+      "description": "Ask the user to pick the project's interpreter (kept in the project's settings); null when they cancel",
+      "params": { "type": "object" },
+      "result": {
+        "anyOf": [
+          { "type": "object", "properties": { "python": { "type": "string" } }, "required": ["python"] },
+          { "type": "null" }
+        ]
+      }
+    },
+    "install": {
+      "description": "Install packages into the interpreter as a Chad task; installFinished says how it ended",
+      "params": {
+        "type": "object",
+        "properties": {
+          "packages": {
+            "description": "Package names with optional extras and version specifiers (no URLs, paths or pip options)",
+            "type": "array",
+            "items": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "minItems": 1
+          }
+        },
+        "required": ["packages"]
+      },
+      "result": { "type": "object", "properties": { "started": { "const": true } }, "required": ["started"] }
+    }
+  },
+  "events": {
+    "changed": {
+      "description": "The project's interpreter is another one now",
+      "params": { "$ref": "#/$defs/Env" }
+    },
+    "installFinished": {
+      "description": "An install this caller asked for ended",
+      "params": {
+        "type": "object",
+        "properties": {
+          "packages": { "type": "array", "items": { "type": "string" } },
+          "code": { "description": "The exit code (null: stopped)", "type": ["integer", "null"] }
+        },
+        "required": ["packages"]
+      }
+    }
+  },
+  "$defs": {
+    "Env": {
+      "type": "object",
+      "properties": {
+        "python": { "description": "The python executable", "type": "string" },
+        "source": { "description": "Where it came from: setting, pyright config, $VIRTUAL_ENV, .venv, Poetry, PATH…", "type": "string" },
+        "venv": { "description": "Its virtual environment's folder, if it's in one", "type": ["string", "null"] },
+        "version": { "description": "Its version (3.12.1), or ? when it didn't answer", "type": "string" },
+        "root": { "description": "The project", "type": "string" }
+      },
+      "required": ["python", "source", "venv", "version", "root"]
+    },
+    "Found": {
+      "type": "object",
+      "properties": {
+        "python": { "type": "string" },
+        "label": { "type": "string" },
+        "detail": { "type": "string" },
+        "version": { "type": "string" }
+      },
+      "required": ["python", "label", "detail", "version"]
+    }
+  }
+}

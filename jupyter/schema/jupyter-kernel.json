@@ -1,0 +1,81 @@
+{
+  "description": "Run # %% cells and code of .py files on a Jupyter kernel, outputs inline. Calls for one file run in the order they came; lines are 0-based.",
+  "methods": {
+    "runCell": {
+      "description": "Run a cell: its outputs show under it (replacing its earlier ones) as they come",
+      "params": {
+        "type": "object",
+        "properties": {
+          "path": { "$ref": "#/$defs/Path" },
+          "code": { "description": "The cell's code", "type": "string" },
+          "startLine": { "description": "The cell's marker line (another line of the cell is fine; on a line no cell holds, outputs go under it)", "type": "integer", "minimum": 0 },
+          "endLine": { "description": "Where the cell ends (exclusive)", "type": "integer", "minimum": 0 },
+          "title": { "description": "The cell's title", "type": "string" }
+        },
+        "required": ["path", "code", "startLine"]
+      },
+      "result": { "$ref": "#/$defs/Queued" }
+    },
+    "runCode": {
+      "description": "Run code (a selection, a line, the file): outputs go to the Output channel \"Jupyter: <file name>\", and under `line` when given",
+      "params": {
+        "type": "object",
+        "properties": {
+          "path": { "$ref": "#/$defs/Path" },
+          "code": { "type": "string" },
+          "line": { "description": "Show the outputs under this line too", "type": "integer", "minimum": 0 }
+        },
+        "required": ["path", "code"]
+      },
+      "result": { "$ref": "#/$defs/Queued" }
+    },
+    "interrupt": {
+      "description": "Interrupt the file's kernel (false: none, or it failed to start)",
+      "params": { "$ref": "#/$defs/File" },
+      "result": { "type": "object", "properties": { "interrupted": { "type": "boolean" } }, "required": ["interrupted"] }
+    },
+    "restart": {
+      "description": "Restart the file's kernel (false: none, or it failed to start)",
+      "params": { "$ref": "#/$defs/File" },
+      "result": { "type": "object", "properties": { "restarted": { "type": "boolean" } }, "required": ["restarted"] }
+    },
+    "clearOutputs": {
+      "description": "Remove the file's outputs",
+      "params": { "$ref": "#/$defs/File" },
+      "result": { "type": "object", "properties": { "cleared": { "const": true } }, "required": ["cleared"] }
+    },
+    "shutdown": {
+      "description": "Shut the file's kernel down",
+      "params": { "$ref": "#/$defs/File" },
+      "result": { "type": "object", "properties": { "shutdown": { "type": "boolean" } }, "required": ["shutdown"] }
+    },
+    "selectKernel": {
+      "description": "Ask the user for the file's kernel; null when they cancel",
+      "params": { "$ref": "#/$defs/File" },
+      "result": {
+        "anyOf": [
+          { "type": "object", "properties": { "kernel": { "description": "Its display name", "type": "string" } }, "required": ["kernel"] },
+          { "type": "null" }
+        ]
+      }
+    },
+    "status": {
+      "description": "The file's kernel and what it's doing",
+      "params": { "$ref": "#/$defs/File" },
+      "result": {
+        "type": "object",
+        "properties": {
+          "kernel": { "description": "Its display name; null without one", "type": ["string", "null"] },
+          "state": { "description": "none, starting, or the kernel's own (idle, busy, restarting, dead…)", "type": "string" },
+          "python": { "description": "The interpreter chosen for it, if one was", "type": "string" }
+        },
+        "required": ["kernel", "state"]
+      }
+    }
+  },
+  "$defs": {
+    "Path": { "description": "The absolute path of a .py file (notebooks run their own cells)", "type": "string", "pattern": "^(/|[A-Za-z]:[\\\\/]|\\\\\\\\)" },
+    "File": { "type": "object", "properties": { "path": { "$ref": "#/$defs/Path" } }, "required": ["path"] },
+    "Queued": { "type": "object", "properties": { "queued": { "const": true } }, "required": ["queued"] }
+  }
+}

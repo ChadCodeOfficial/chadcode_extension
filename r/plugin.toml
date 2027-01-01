@@ -1,0 +1,238 @@
+#:schema ./plugin.schema.json
+[plugin]
+id = "r"
+name = "R"
+version = "0.1.2"
+min_chad = "0.8.84"
+# In restricted folders (workspace trust): highlighting only; R would run the project's .Rprofile.
+untrusted = "limited"
+description = "R language support: highlighting, the R languageserver (completion, diagnostics, formatting), run with Rscript, an R console fed lines, selections and files, and package installs"
+authors = ["Poruaa"]
+tags = ["language", "r", "rstats", "rscript", "languageserver", "cran", "statistics"]
+when = "lang:r | near('DESCRIPTION') | near('.Rprofile') | near('renv.lock')"
+api = "1.0"
+
+# ---------------------------------------------------------------- language
+
+[[languages]]
+id = "r"
+name = "R"
+extensions = ["r"]
+filenames = [".Rprofile", "Rprofile.site", "Rprofile"]
+aliases = ["rscript", "rlang", "splus"]
+grammar = "r"
+highlights = ["queries/highlights.scm"]
+comment = "#"
+icon = { glyph = "\U000f07d4", color = "blue" }
+project_markers = ["DESCRIPTION", "renv.lock", ".Rprofile"]
+
+# Typing: `.` is part of names (`is.na`, `data.frame`), quotes and backticks
+# don't pair inside strings or comments, and `#'` roxygen comments continue
+# on Enter.
+[languages.editing]
+word_chars = "."
+pairs = [
+  { open = "(", close = ")" },
+  { open = "[", close = "]" },
+  { open = "{", close = "}" },
+  { open = '"', close = '"', not_in = ["string", "comment"] },
+  { open = "'", close = "'", not_in = ["string", "comment"] },
+  { open = "`", close = "`", not_in = ["string", "comment"] },
+]
+
+[[languages.editing.on_enter]]
+before = "^\\s*#'"
+append = "#' "
+
+[languages.textobjects]
+function = ["function_definition"]
+block = ["braced_expression", "if_statement", "for_statement", "while_statement", "repeat_statement"]
+parameter_lists = ["parameters", "arguments"]
+comment = ["comment"]
+
+[[grammars]]
+name = "r"
+library = "chad_grammar_r"
+symbol = "chad_grammar_r"
+
+[[file_icons]]
+names = ["DESCRIPTION", "NAMESPACE", ".Rbuildignore", "renv.lock", ".Renviron", ".lintr"]
+glyph = "\U000f07d4"
+color = "overlay2"
+
+[[file_icons]]
+extensions = ["rproj", "rds", "rdata", "rda"]
+glyph = "\U000f07d4"
+color = "teal"
+
+# ---------------------------------------------------------------- tools
+
+# Rscript runs files and installs packages; the program finds it (the
+# setting, PATH, Homebrew, the R.framework, /usr/bin) and publishes it.
+[[tools]]
+id = "rscript"
+title = "Rscript"
+find = [
+  { var = "rscript" },
+  { which = "Rscript" },
+  { path = "/opt/homebrew/bin/Rscript" },
+  { path = "/usr/local/bin/Rscript" },
+  { path = "/Library/Frameworks/R.framework/Resources/bin/Rscript" },
+  { path = "/usr/bin/Rscript" },
+]
+
+# The `languageserver` R package, started with Rscript. The program answers
+# with Rscript's path only when the package is installed (else it offers to
+# install it), so a missing package is quiet instead of a crashing server.
+[[tools]]
+id = "languageserver"
+title = "R languageserver package"
+find = [{ provider = true }]
+user_override = false
+
+[[providers]]
+kind = "tool"
+for = "languageserver"
+
+# ---------------------------------------------------------------- languageserver
+
+# Completion, hover, signature help, go to definition, references, rename,
+# diagnostics (lintr, when installed) and formatting (styler, when
+# installed). A project's .lintr decides the lints.
+[[language_servers]]
+id = "r-languageserver"
+languages = ["r"]
+exec = { tool = "languageserver", args = ["--no-echo", "--no-restore", "-e", "languageserver::run()"] }
+root_markers = ["DESCRIPTION", "renv.lock", ".Rprofile", ".lintr", ".git"]
+
+# ---------------------------------------------------------------- program
+
+[program]
+# A native program (process/, built into bin/<os>-<arch>/): no Python needed.
+command = ["bin/${platform.os}-${platform.arch}/chad-r${platform.exe}"]
+start_when = "lang:r"
+idle_stop = 300
+
+# ---------------------------------------------------------------- commands
+
+# The name of these keys in the menu Chad shows while it waits for the next one.
+[[keymaps]]
+mode = "n"
+keys = "<leader>S"
+group = "R"
+
+[[commands]]
+id = "r.run"
+title = "R: Run current file (Rscript)"
+ex = "RRun"
+run = "run"
+languages = ["r"]
+keys = ["<leader>Sr", "<P-R>"]
+when = "lang:r"
+
+[[commands]]
+id = "r.run_selection"
+title = "R: Run selection or current line in the console"
+ex = "REval"
+keys = ["<leader>Se", "<P-CR>"]
+when = "lang:r"
+
+[[commands]]
+id = "r.source_file"
+title = "R: Source current file in the console"
+ex = "RSource"
+keys = ["<leader>Ss", "<P-S-s>"]
+when = "lang:r"
+
+[[commands]]
+id = "r.console"
+title = "R: Open console"
+ex = "RConsole"
+keys = ["<leader>SS"]
+
+[[commands]]
+id = "r.console_restart"
+title = "R: Restart console"
+ex = "RConsoleRestart"
+keys = ["<leader>S0"]
+
+[[commands]]
+id = "r.console_interrupt"
+title = "R: Interrupt console"
+ex = "RConsoleInterrupt"
+keys = ["<leader>Sk"]
+
+[[commands]]
+id = "r.install_package"
+title = "R: Install package…"
+ex = "RInstall"
+keys = ["<leader>Si"]
+
+[[commands]]
+id = "r.install_languageserver"
+title = "R: Install the languageserver package"
+ex = "RInstallLanguageServer"
+
+[[commands]]
+id = "r.version"
+title = "R: Show R version"
+ex = "RVersion"
+keys = ["<leader>Sv"]
+
+[[keymaps]]
+mode = "n"
+keys = "<leader>So"
+command = "tasks.output"
+desc = "Show the last task's output"
+
+# ---------------------------------------------------------------- settings
+
+[[settings]]
+key = "rscript_path"
+title = "Rscript"
+description = "Path of Rscript. Empty: PATH, Homebrew, the R.framework, then /usr/bin. R for the console is taken from the same folder"
+type = "string"
+default = ""
+scope = "machine"
+
+[[settings]]
+key = "console_args"
+title = "Console arguments"
+description = "Passed to R when the console starts. --no-save skips the \"Save workspace image?\" question on q()"
+type = "list"
+trusted_only = true
+default = ["--no-save"]
+
+[[settings]]
+key = "run_args"
+title = "Script arguments"
+description = "Passed to the script by Run (commandArgs(trailingOnly = TRUE))"
+type = "list"
+trusted_only = true
+default = []
+
+[[settings]]
+key = "cran_mirror"
+title = "CRAN mirror"
+description = "An https address, used by Install package when R has no CRAN mirror set in options(repos)"
+type = "string"
+default = "https://cloud.r-project.org"
+
+[[settings]]
+key = "offer_languageserver"
+title = "Offer to install languageserver"
+description = "When the languageserver package is missing, offer to install it once per session"
+type = "bool"
+default = true
+
+[[settings]]
+key = "save_before_run"
+title = "Save all files before running"
+type = "bool"
+default = true
+
+[[settings]]
+key = "show_output"
+title = "Show output when running"
+type = "bool"
+default = true

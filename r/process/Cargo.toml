@@ -1,0 +1,16 @@
+[package]
+name = "chad-plugin-r"
+description = "The Chad R plugin's program: run with Rscript, the R console, package installs, the languageserver package"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "chad-r"
+path = "src/main.rs"
+
+[dependencies]
+chad-plugin-sdk = { path = "../../../chad-code/crates/chad-plugin-sdk" }
+regex = "1"
+serde_json = "1"

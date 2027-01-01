@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- One HTML output of a notebook cell, shown in a block under the cell by
+     the Browser plugin's web-panel service. The program posts { html };
+     this page shows it, runs its scripts and posts back { height } so the
+     block takes the rows it needs. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; background: var(--chad-bg); color: var(--chad-text); font: var(--chad-font-size, 13px) var(--chad-font, monospace); }
+  #out { padding: 4px 8px; overflow-x: auto; }
+  table { border-collapse: collapse; font-size: 0.95em; }
+  th, td { border-bottom: 1px solid var(--chad-border); padding: 2px 8px; text-align: right; }
+  th { color: var(--chad-text-soft); font-weight: 600; }
+  tr:hover td { background: var(--chad-fill); }
+  a { color: var(--chad-accent); }
+  pre { margin: 0; }
+  img, svg, canvas { max-width: 100%; }
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script>
+  const out = document.getElementById('out');
+  let last = -1;
+  function report() {
+    const h = Math.ceil(out.getBoundingClientRect().height);
+    if (h !== last) {
+      last = h;
+      chad.postMessage({ height: h });
+    }
+  }
+  function show(html) {
+    out.innerHTML = html;
+    // Scripts set with innerHTML don't run: run them in order.
+    for (const old of out.querySelectorAll('script')) {
+      const s = document.createElement('script');
+      for (const a of old.attributes) s.setAttribute(a.name, a.value);
+      s.textContent = old.textContent;
+      old.replaceWith(s);
+    }
+    report();
+  }
+  chad.onMessage((m) => {
+    if (m && typeof m.html === 'string') show(m.html);
+  });
+  new ResizeObserver(report).observe(out);
+</script>
+</body>
+</html>

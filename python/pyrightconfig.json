@@ -1,0 +1,7 @@
+{
+  "typeCheckingMode": "standard",
+  "pythonVersion": "3.8",
+  "include": ["bin", "tests"],
+  "exclude": ["**/__pycache__"],
+  "extraPaths": ["bin", "tests"]
+}
