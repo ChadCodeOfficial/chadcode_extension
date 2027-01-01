@@ -1,10 +1,10 @@
 [plugin]
 id = "file-icons"
 name = "File Icons"
-version = "0.2.0"
+version = "0.2.1"
 description = "VS Code's Material icons for files and folders: full color, with a logo on each known folder, for the explorer, tabs and pickers."
 authors = ["mozaddedalfeshani"]
-repository = "https://github.com/mozaddedalfeshani/chad-file-icons"
+repository = "https://github.com/ChadCodeOfficial/chadcode_extension"
 tags = ["icons", "icon-theme", "explorer", "files", "folders"]
 api = "1.0"
 min_chad = "0.8.111"

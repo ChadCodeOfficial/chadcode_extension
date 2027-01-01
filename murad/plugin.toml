@@ -1,10 +1,10 @@
 [plugin]
 id = "murad"
 name = "Murad"
-version = "0.4.1"
+version = "0.4.2"
 description = "Murad themes: Andhokar and Yellow Era (AMOLED black), Oronno (black, One Dark style) and Alokito (light mint)."
 authors = ["mozaddedalfeshani"]
-repository = "https://github.com/mozaddedalfeshani/chad-murad"
+repository = "https://github.com/ChadCodeOfficial/chadcode_extension"
 api = "1.0"
 min_chad = "0.8.69"
 

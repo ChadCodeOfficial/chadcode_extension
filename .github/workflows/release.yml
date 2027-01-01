@@ -1,0 +1,64 @@
+# Releases one plugin: tag `<plugin>-v<version>`, its plugin.toml's version.
+#     git tag murad-v0.4.2 && git push origin murad-v0.4.2
+# Tests it, attaches <plugin>.tar.gz to a GitHub release and lists the version
+# in the Chad registry (signed in as this repository; no secrets).
+name: release
+on:
+  push:
+    tags: ["murad-v*", "file-icons-v*", "openrouter-ghost-v*"]
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      plugin: ${{ steps.plugin.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: plugin
+        name: The tag is the plugin's version
+        run: |
+          plugin=${GITHUB_REF_NAME%-v*}
+          version=$(python -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["plugin"]["version"])' "$plugin/plugin.toml")
+          test "$GITHUB_REF_NAME" = "$plugin-v$version"
+          echo "name=$plugin" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@v5
+        if: steps.plugin.outputs.name == 'openrouter-ghost'
+        with:
+          go-version-file: openrouter-ghost/process/go.mod
+          cache-dependency-path: openrouter-ghost/process/go.mod
+      - name: Test
+        working-directory: ${{ steps.plugin.outputs.name }}
+        run: |
+          if [[ -f process/go.mod ]]; then (cd process && go vet ./... && go test -race ./...); else python -m unittest discover -s tests; fi
+      - run: .github/package.sh "${{ steps.plugin.outputs.name }}"
+      - run: gh release create "$GITHUB_REF_NAME" "dist/${{ steps.plugin.outputs.name }}.tar.gz" --verify-tag --title "$GITHUB_REF_NAME" --notes "See the plugin's README and changelog."
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  publish:
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PLUGIN: ${{ needs.release.outputs.plugin }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish to the Chad plugin registry
+        run: |
+          set -euo pipefail
+          URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$PLUGIN.tar.gz"
+          curl -fsSL --retry 3 -o plugin.tar.gz "$URL"
+          TOKEN=$(curl -fsSH "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=chad-plugins" | jq -er .value)
+          tar tzf plugin.tar.gz | sed "s|^$PLUGIN/||" | jq -R . | jq -s . > files.json
+          jq -n --rawfile manifest "$PLUGIN/plugin.toml" --arg url "$URL" --slurpfile files files.json \
+            --arg sha256 "$(sha256sum plugin.tar.gz | cut -d' ' -f1)" --argjson size "$(stat -c%s plugin.tar.gz)" \
+            '{manifest: $manifest, archive: {url: $url, sha256: $sha256, size: $size}, files: $files[0]}' > publish.json
+          curl -sS --fail-with-body -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            --data-binary @publish.json https://chad-plugins.poruaa.com/v1/publish

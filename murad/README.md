@@ -1,7 +1,7 @@
 # Murad
 
 ```sh
-chad plugin install mozaddedalfeshani/murad
+chad plugin install ChadCodeOfficial/murad
 ```
 
 Four themes. The first three began as ports of the nodextheme VS Code theme

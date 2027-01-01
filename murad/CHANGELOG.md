@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+
+- New home: ChadCodeOfficial/chadcode_extension. Nothing else changed.
+
 ## 0.4.1
 
 - Oronno: the title bar, window frame and side panels (files, agent) are black

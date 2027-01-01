@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- New home: ChadCodeOfficial/chadcode_extension. Nothing else changed.
+
 ## 0.2.0
 
 - New look: VS Code's Material Icon Theme, in full color. Known folders have

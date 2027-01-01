@@ -1,7 +1,7 @@
 # File Icons
 
 ```sh
-chad plugin install mozaddedalfeshani/file-icons
+chad plugin install ChadCodeOfficial/file-icons
 ```
 
 VS Code's [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme)

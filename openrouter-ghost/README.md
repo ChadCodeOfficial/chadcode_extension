@@ -11,7 +11,7 @@ Needs Chad 0.8.84+. Nothing else: the program is a small native Go binary (macOS
 ## Install
 
 ```sh
-chad plugin install openrouter-ghost
+chad plugin install ChadCodeOfficial/openrouter-ghost
 ```
 
 Then type in any file: Chad asks once for your OpenRouter API key (get one at openrouter.ai/keys).
