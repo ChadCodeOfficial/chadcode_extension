@@ -1,7 +1,7 @@
 [plugin]
 id = "file-icons"
 name = "File Icons"
-version = "0.2.1"
+version = "0.3.0"
 description = "VS Code's Material icons for files and folders: full color, with a logo on each known folder, for the explorer, tabs and pickers."
 authors = ["mozaddedalfeshani"]
 repository = "https://github.com/ChadCodeOfficial/chadcode_extension"
@@ -136,6 +136,8 @@ path = "icons/file-icons.toml"
 "firebase" = { svg = "icons/svg/firebase.svg", colors = "own", size = 1.3 }
 "flow" = { svg = "icons/svg/flow.svg", colors = "own", size = 1.3 }
 "folder" = { svg = "icons/svg/folder.svg", colors = "own", size = 1.3 }
+"folder-ababil" = { svg = "icons/svg/folder-ababil.svg", colors = "own", size = 1.3 }
+"folder-ababil-open" = { svg = "icons/svg/folder-ababil-open.svg", colors = "own", size = 1.3 }
 "folder-admin" = { svg = "icons/svg/folder-admin.svg", colors = "own", size = 1.3 }
 "folder-admin-open" = { svg = "icons/svg/folder-admin-open.svg", colors = "own", size = 1.3 }
 "folder-android" = { svg = "icons/svg/folder-android.svg", colors = "own", size = 1.3 }

@@ -48,8 +48,32 @@ MADE_FOLDERS = {
     "zig": ("zig", "#f9a825", "#fff9c4"),
 }
 
+# AbabilX's folders: tools/ababil.svg (its swallow) on a blue folder. Both
+# colors are readable on dark and light themes, as the bird stays inside.
+ABABIL_FOLDER_COLOR = "#2979ff"
+ABABIL_BIRD_COLOR = "#ffffff"
+ABABIL_BRANDS = "ababil ababilx ababil-x ababil_x".split()
+# Chad matches whole names only, so each `ababilx-<part>` is listed.
+ABABIL_PARTS = """
+admin android api app auth backend bot chat client cloud code core dashboard desktop desktopcode docs extension
+frontend games guard infra ios landing lib main mobile mobile-app mobile-bugfix notification notifications printer
+ratchet sdk server shared sso studio talk ui voicetext wallet web website
+""".split()
+
+
+def ababil_names():
+    """`ababilx`, `.ababilx`, `ababilx-server`, `ababilx_server`, `ababilxserver`, `server-ababilx`, ..."""
+    names = []
+    for brand in ABABIL_BRANDS:
+        names += [brand, f".{brand}"]
+        for part in ABABIL_PARTS:
+            names += [f"{brand}-{part}", f"{brand}_{part}", f"{brand}{part}", f"{part}-{brand}", f"{part}_{brand}"]
+    return " ".join(names)
+
+
 # More folder names, by icon.
 FOLDER_ALIASES = {
+    "folder-ababil": ababil_names(),
     "folder-admin": "login user users accounts",
     "folder-backup": "old db-backup",
     "folder-cart": "checkout orders payment payments billing",
@@ -120,8 +144,8 @@ def without_use(svg):
     return re.sub(r"<use[^>]*/>", copy, svg)
 
 
-def made_folder(folder_svg, mark_svg, color, mark_color):
-    """A folder in `color` with a file icon's shape on its lower right corner."""
+def made_folder(folder_svg, mark_svg, color, mark_color, at="6.5 5.5", size=9.5):
+    """A folder in `color` with a file icon's shape on it: its lower right corner, unless `at` says where."""
     folder = re.search(r"<path[^>]*/>", folder_svg)[0]
     folder = re.sub(r'fill="[^"]*"', f'fill="{color}"', folder)
     side = float(re.search(r'viewBox="0 0 ([\d.]+)', mark_svg)[1])
@@ -129,7 +153,7 @@ def made_folder(folder_svg, mark_svg, color, mark_color):
     mark = re.sub(r'fill="#[^"]*"', f'fill="{mark_color}"', mark)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">{folder}'
-        f'<g fill="{mark_color}" transform="translate(6.5 5.5) scale({9.5 / side:.4f})">{mark}</g></svg>'
+        f'<g fill="{mark_color}" transform="translate({at}) scale({size / side:.4f})">{mark}</g></svg>'
     )
 
 
@@ -159,6 +183,11 @@ def main(source):
     for name, (mark, color, mark_color) in MADE_FOLDERS.items():
         for suffix in ("", "-open"):
             svgs[f"folder-{name}{suffix}"] = made_folder(svgs[f"folder{suffix}"], svgs[mark], color, mark_color)
+    bird = (PLUGIN / "tools" / "ababil.svg").read_text(encoding="utf-8")
+    for suffix in ("", "-open"):
+        svgs[f"folder-ababil{suffix}"] = made_folder(
+            svgs[f"folder{suffix}"], bird, ABABIL_FOLDER_COLOR, ABABIL_BIRD_COLOR, at="5 6.2", size=6.6
+        )
 
     def kept(table):
         # Chad matches a name, or a name in one folder.

@@ -7,6 +7,7 @@ doesn't look up the icons a theme names, so these do, and check that the
 icons people expect are there.
 """
 import os
+import re
 import tomllib
 import unittest
 import xml.etree.ElementTree as ElementTree
@@ -28,6 +29,11 @@ FOLDERS = {
     "scripts": "folder-scripts", "src": "folder-src", "python": "folder-python", "rust": "folder-rust", "go": "folder-go",
     "c": "folder-c", "html": "folder-html",
 }
+# AbabilX's projects, as people name them: all get its swallow.
+ABABIL_FOLDERS = """
+ababil ababilx .ababilx Ababil-X Ababil_X AbabilX ababilx-mobile ababilx-mobile-bugfix ababilx-server ababilx-cloud
+ababilxdesktop ababilxdesktopcode ababilx_main chat_ababilx Ababil_SSO Ababil-X-frontend ababil-printer
+""".split()
 NAMES = {"package.json": "nodejs", "Dockerfile": "docker", ".gitignore": "git", "README.md": "readme", "Cargo.toml": "rust", ".env": "tune"}
 EXTENSIONS = {"py": "python", "rs": "rust", "go": "go", "ts": "typescript", "js": "javascript", "dart": "dart", "html": "html", "css": "css", "md": "markdown", "json": "json"}
 
@@ -42,6 +48,17 @@ def icon_name(glyph):
     plugin_id, _, name = glyph.partition(":")
     assert plugin_id == "file-icons", glyph
     return name
+
+
+def contrast(color, other):
+    """WCAG's contrast of two `#rrggbb` colors: 1 to 21."""
+    def luminance(hex_color):
+        parts = [int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        red, green, blue = [p / 12.92 if p <= 0.04045 else ((p + 0.055) / 1.055) ** 2.4 for p in parts]
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+    dark, light = sorted((luminance(color), luminance(other)))
+    return (light + 0.05) / (dark + 0.05)
 
 
 class IconThemeTest(unittest.TestCase):
@@ -93,6 +110,20 @@ class IconThemeTest(unittest.TestCase):
             for name, icon in expected.items():
                 with self.subTest(table=table, name=name):
                     self.assertEqual(icon_name(self.folded[table].get(name.lower(), {}).get("glyph", "file-icons:none")), icon)
+
+    def test_ababil_folders_have_the_swallow(self):
+        for name in ABABIL_FOLDERS:
+            with self.subTest(name):
+                self.assertEqual(self.folded["folders"].get(name.lower(), {}).get("glyph"), "file-icons:folder-ababil")
+
+    def test_the_ababil_folder_reads_on_dark_and_light_themes(self):
+        for name in ("folder-ababil", "folder-ababil-open"):
+            with self.subTest(name), open(os.path.join(PLUGIN, self.icons[name]["svg"]), encoding="utf-8") as f:
+                folder, bird = re.findall(r'<path[^>]*fill="(#\w{6})"', f.read())
+                # 3:1 is WCAG's minimum for graphics.
+                for background in ("#000000", "#1e1e2e", "#ffffff", "#eff1f5"):
+                    self.assertGreaterEqual(contrast(folder, background), 3)
+                self.assertGreaterEqual(contrast(bird, folder), 3)
 
     def test_the_artworks_license_is_shipped(self):
         with open(os.path.join(PLUGIN, "LICENSE-material-icon-theme.txt"), encoding="utf-8") as f:

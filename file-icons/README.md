@@ -43,9 +43,13 @@ python3 -m unittest discover -s tests
 chad plugin check .
 ```
 
+AbabilX's folders are listed by `ABABIL_PARTS` there: add a word, and
+`ababilx-<word>`, `ababil_<word>`, ... get the swallow (`tools/ababil.svg`).
+
 The same command takes a newer Material Icon Theme.
 
 ## License
 
 The artwork is Material Icon Theme's, under the MIT license
-(`LICENSE-material-icon-theme.txt`). Product logos belong to their owners.
+(`LICENSE-material-icon-theme.txt`). Product logos belong to their owners;
+the swallow is AbabilX's.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- AbabilX folders have its swallow on a blue folder, open and closed:
+  `ababil`, `ababilx`, `.ababilx`, `ababilx-mobile`, `Ababil_SSO`,
+  `chat_ababilx`, ... It reads on dark and light themes.
+
 ## 0.2.1
 
 - New home: ChadCodeOfficial/chadcode_extension. Nothing else changed.
