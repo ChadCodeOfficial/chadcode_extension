@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PDF</title>
+<link rel="stylesheet" href="vendor/pdfjs/web/pdf_viewer.css">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="pdf.css">
+<script type="module" src="pdf.js"></script>
+</head>
+<body>
+<header id="controls" hidden>
+  <div class="group">
+    <button id="outline-toggle" type="button" aria-label="Outline" aria-pressed="false" title="Outline (O)" hidden><svg viewBox="0 0 24 24"><path d="M4 6h.01M8 6h12M6 12h.01M10 12h10M6 18h.01M10 18h10"/></svg></button>
+    <button id="previous" type="button" aria-label="Previous page" title="Previous page"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button id="next" type="button" aria-label="Next page" title="Next page"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <input id="page" type="text" inputmode="numeric" value="1" aria-label="Page">
+    <span class="quiet">/ <span id="pages"></span></span>
+  </div>
+  <div class="group">
+    <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out (-)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="fit" type="button" title="Fit the width (0)"><span id="zoom"></span></button>
+    <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <button id="rotate" type="button" aria-label="Rotate" title="Rotate (R)"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.300 6.300M20 4v7h-7"/></svg></button>
+    <button id="night" type="button" aria-label="Dark pages" aria-pressed="false" title="Dark pages (D)"><svg viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 019.500 4 8.500 8.500 0 1020 14.500z"/></svg></button>
+  </div>
+  <div class="group end">
+    <label id="finder">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4 4"/></svg>
+      <input id="find" type="text" placeholder="Find" aria-label="Find in the PDF" title="Find (/)">
+      <span id="found" class="quiet" role="status"></span>
+    </label>
+    <button id="open" type="button" aria-label="Open in default app" title="Open in default app"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg></button>
+  </div>
+</header>
+<div id="content">
+  <nav id="outline" aria-label="Outline" hidden></nav>
+  <main id="reader">
+    <div id="scroller" tabindex="0"><div id="viewer" class="pdfViewer"></div></div>
+  </main>
+  <form id="unlock" class="notice" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+    <p id="unlock-text"></p>
+    <input id="password" type="password" aria-label="Password" placeholder="Password">
+    <button type="submit">Open</button>
+  </form>
+  <div id="notice" class="notice" role="status">
+    <div id="notice-spinner" class="spinner"></div>
+    <p id="notice-text">Loading…</p>
+    <button id="notice-open" type="button" hidden>Open in default app</button>
+  </div>
+</div>
+</body>
+</html>
