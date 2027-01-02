@@ -1,0 +1,11 @@
+{
+  "name": "chad-plugin-media-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Videos, audio and PDFs in Chad's tabs.",
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "vendor-pdfjs": "bun scripts/vendor-pdfjs.ts"
+  }
+}
