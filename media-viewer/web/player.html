@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Media Viewer</title>
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="player.css">
+<script type="module" src="player.js"></script>
+</head>
+<body>
+<main id="stage">
+  <video id="media" preload="metadata"></video>
+  <section id="song" hidden>
+    <div id="cover">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <img id="cover-picture" alt="" hidden>
+    </div>
+    <h1 id="title"></h1>
+    <p id="artist" class="quiet"></p>
+  </section>
+  <button id="big-play" type="button" aria-label="Play" tabindex="-1" hidden><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+  <div id="buffering" class="spinner" role="status" aria-label="Loading" hidden></div>
+  <footer id="controls" hidden>
+    <div id="timeline">
+      <output id="hover-time" hidden></output>
+      <input id="seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Position">
+    </div>
+    <div id="buttons">
+      <button id="back" type="button" aria-label="Back 10 seconds" title="Back 10 seconds (J)"><svg viewBox="0 0 24 24"><path d="M4 5v5h5M4.5 10A8 8 0 1112 20"/></svg></button>
+      <button id="play" type="button" aria-label="Play" title="Play or pause (Space)"><svg viewBox="0 0 24 24"><path id="play-icon" d="M8 5l11 7-11 7z"/></svg></button>
+      <button id="ahead" type="button" aria-label="Ahead 10 seconds" title="Ahead 10 seconds (L)"><svg viewBox="0 0 24 24"><path d="M20 5v5h-5M19.500 10A8 8 0 1012 20"/></svg></button>
+      <span id="times"><span id="position">0:00</span> <span class="quiet">/ <span id="duration">–:––</span></span></span>
+      <span class="space"></span>
+      <button id="mute" type="button" aria-label="Mute" aria-pressed="false" title="Mute (M)"><svg viewBox="0 0 24 24"><path d="M11 5L6.500 9H3v6h3.500L11 19z"/><path id="sound-waves" d="M15 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/></svg></button>
+      <input id="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+      <button id="speed" type="button" title="Speed: click for faster, Shift+click for slower">1×</button>
+      <button id="repeat" type="button" aria-label="Repeat" aria-pressed="false" title="Repeat (R)"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3"/></svg></button>
+      <button id="open" type="button" aria-label="Open in default app" title="Open in default app"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg></button>
+    </div>
+  </footer>
+  <div id="notice" class="notice" role="status">
+    <div id="notice-spinner" class="spinner"></div>
+    <p id="notice-text">Loading…</p>
+    <button id="notice-open" type="button" hidden>Open in default app</button>
+  </div>
+</main>
+</body>
+</html>

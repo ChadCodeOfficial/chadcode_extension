@@ -1,0 +1,57 @@
+/* Both pages: Chad's own colors and font, buttons, text in place of the file. */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body {
+  background: var(--chad-bg, #1e1e1e);
+  color: var(--chad-text, #ddd);
+  font: var(--chad-font-size, 13px) system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+[hidden] { display: none !important; }
+button, select, input { font: inherit; color: inherit; }
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.12s, transform 0.12s;
+}
+button:hover { background: var(--hover, var(--chad-fill, #333)); }
+button:active { transform: scale(0.94); }
+button[aria-pressed='true'] { color: var(--chad-accent, #69f); background: var(--hover, var(--chad-fill, #333)); }
+svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 2px solid var(--chad-accent, #69f); outline-offset: 2px; }
+.quiet { color: var(--chad-text-muted, #999); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: turn 0.8s linear infinite;
+}
+@keyframes turn { to { transform: rotate(1turn); } }
+/* In the middle of the page: loading, errors. */
+.notice {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  line-height: 1.5;
+  background: var(--chad-bg, #1e1e1e);
+}
+.notice p { margin: 0; max-width: 420px; color: var(--chad-text-soft, #bbb); }
+.notice button, .notice input { height: 34px; padding: 0 14px; border: 1px solid var(--chad-border, #333); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .spinner { animation-duration: 2s; } }

@@ -1,0 +1,65 @@
+#stage { position: relative; height: 100%; overflow: hidden; }
+#media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
+/* ── Video: black room, white controls over the picture ── */
+.video #stage { background: #000; color: #fff; --hover: rgb(255 255 255 / 0.16); --chad-text-muted: rgb(255 255 255 / 0.65); --track: rgb(255 255 255 / 0.25); --loaded: rgb(255 255 255 / 0.3); }
+.video #controls {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 56px 18px 12px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.78));
+  transition: opacity 0.25s, transform 0.25s;
+}
+.video .idle #controls { opacity: 0; transform: translateY(8px); }
+.video .idle { cursor: none; }
+#big-play, #buffering { position: absolute; top: 50%; left: 50%; translate: -50% -50%; }
+#big-play { width: 76px; height: 76px; border-radius: 50%; background: rgb(0 0 0 / 0.55); backdrop-filter: blur(10px); box-shadow: 0 6px 30px rgb(0 0 0 / 0.35); }
+#big-play:hover { background: var(--chad-accent, #69f); }
+#big-play svg { width: 32px; height: 32px; margin-left: 4px; fill: currentColor; }
+
+/* ── Audio: a card with the cover, the controls under it ── */
+.audio #stage { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; --track: var(--chad-fill-strong, #444); --loaded: transparent; background: radial-gradient(90% 70% at 50% 25%, color-mix(in srgb, var(--chad-accent, #69f) 16%, transparent), transparent), var(--chad-bg, #1e1e1e); }
+.audio #media, .audio #big-play { display: none; }
+#song { display: flex; flex-direction: column; align-items: center; min-height: 0; max-width: 100%; text-align: center; }
+#cover {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: min(260px, 60vw, 42vh);
+  aspect-ratio: 1;
+  border-radius: 18px;
+  color: #fff;
+  background: linear-gradient(140deg, var(--chad-accent, #69f), color-mix(in srgb, var(--chad-accent, #69f) 45%, #d0449a));
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.28);
+}
+#cover > * { grid-area: 1 / 1; }
+#cover svg { width: 36%; height: 36%; stroke-width: 1.3; opacity: 0.92; }
+#cover img { z-index: 1; width: 100%; height: 100%; object-fit: cover; }
+#title { margin: 22px 0 4px; font-size: 1.45em; font-weight: 650; overflow-wrap: anywhere; }
+#artist { margin: 0; min-height: 1.4em; white-space: normal; }
+.audio #controls { width: min(520px, 100%); margin-top: 18px; }
+
+/* ── Controls ── */
+#buttons { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+#buttons .space { flex: 1; }
+#times { margin-left: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#speed { min-width: 46px; font-variant-numeric: tabular-nums; }
+#play svg { width: 21px; height: 21px; fill: currentColor; }
+.audio #play { width: 44px; height: 44px; border-radius: 50%; background: var(--chad-accent, #69f); color: var(--chad-bg, #fff); }
+#timeline { position: relative; }
+input[type='range'] { --filled: 0%; --ready: 0%; display: block; height: 18px; margin: 0; background: transparent; appearance: none; cursor: pointer; }
+#seek { width: 100%; }
+#volume { width: 78px; margin-right: 4px; }
+input[type='range']::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--chad-accent, #69f) 0 0) 0 / var(--filled) 100% no-repeat,
+    linear-gradient(var(--loaded) 0 0) 0 / var(--ready) 100% no-repeat,
+    var(--track);
+}
+input[type='range']::-webkit-slider-thumb { width: 13px; height: 13px; margin-top: -4px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.45); appearance: none; transition: scale 0.12s; }
+input[type='range']:hover::-webkit-slider-thumb { scale: 1.2; }
+#hover-time { position: absolute; bottom: 22px; translate: -50%; padding: 3px 7px; border-radius: 6px; background: rgb(0 0 0 / 0.8); color: #fff; font-variant-numeric: tabular-nums; pointer-events: none; }
+@media (max-width: 480px) { #volume, #back, #ahead { display: none; } }
+@media (max-height: 380px) { #cover { display: none; } }
