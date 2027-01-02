@@ -1,0 +1,45 @@
+# Videos, audio and PDFs in Chad's tabs. Chad hands a clicked file to the
+# program (bin/plugin.ts, run by Bun), which shows one of its pages (web/)
+# with the Browser plugin and sends the file's bytes as messages.
+[plugin]
+id = "media-viewer"
+name = "Media Viewer"
+version = "0.1.0"
+api = "1.0"
+min_chad = "0.8.121"
+description = "Play videos and audio, and read PDFs with search, zoom, outline and text you can copy, in Chad's tabs."
+authors = ["Mozadded Alfeshani Murad"]
+repository = "https://github.com/ChadCodeOfficial/chadcode_extension"
+tags = ["video", "audio", "pdf", "media", "player", "viewer", "mp4"]
+when = "true"
+# It runs nothing from the project.
+untrusted = "full"
+requires = ["browser"]
+# Reads the file you open (files), runs ffmpeg for formats the browser can't
+# play (processes), and downloads Bun and ffmpeg once (network).
+permissions = ["files", "processes", "network", "services:web-panel"]
+
+[[uses]]
+service = "web-panel"
+version = "^1.1"
+
+# A starter (process/) that runs bin/plugin.ts with Bun and downloads Bun the
+# first time. It starts with the window, so Bun and ffmpeg are there before
+# the first file; it stops when nothing of it is open.
+[program]
+command = ["bin/${platform.os}-${platform.arch}/media-viewer${platform.exe}", "${plugin.dir}/bin/plugin.ts"]
+start_when = "true"
+idle_stop = 60
+subscribe = { documents = [] }
+
+# The same list as src/formats.ts.
+[[surfaces]]
+id = "viewer"
+title = "Media"
+files = [
+  "*.mp4", "*.m4v", "*.mov", "*.webm", "*.mkv", "*.avi", "*.mpg", "*.mpeg", "*.3gp", "*.wmv", "*.flv",
+  "*.ogv", "*.vob", "*.m2ts",
+  "*.mp3", "*.wav", "*.flac", "*.ogg", "*.oga", "*.opus", "*.m4a", "*.aac", "*.aif", "*.aiff", "*.wma",
+  "*.m4b", "*.mka", "*.mp2", "*.ac3", "*.eac3", "*.caf", "*.amr",
+  "*.pdf",
+]
