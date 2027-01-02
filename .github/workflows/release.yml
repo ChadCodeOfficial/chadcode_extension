@@ -5,7 +5,7 @@
 name: release
 on:
   push:
-    tags: ["murad-v*", "file-icons-v*", "openrouter-ghost-v*", "python-v*", "r-v*", "jupyter-v*"]
+    tags: ["murad-v*", "file-icons-v*", "openrouter-ghost-v*", "python-v*", "r-v*", "jupyter-v*", "media-viewer-v*"]
 
 jobs:
   release:
@@ -27,20 +27,32 @@ jobs:
           test "$GITHUB_REF_NAME" = "$plugin-v$version"
           echo "name=$plugin" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-go@v5
-        if: steps.plugin.outputs.name == 'openrouter-ghost'
+        if: steps.plugin.outputs.name == 'openrouter-ghost' || steps.plugin.outputs.name == 'media-viewer'
         with:
-          go-version-file: openrouter-ghost/process/go.mod
-          cache-dependency-path: openrouter-ghost/process/go.mod
+          go-version-file: ${{ steps.plugin.outputs.name }}/process/go.mod
+          cache-dependency-path: ${{ steps.plugin.outputs.name }}/process/go.mod
       - uses: actions/setup-node@v4
         if: steps.plugin.outputs.name == 'jupyter'
         with:
           node-version: "24"
+      - uses: oven-sh/setup-bun@v2
+        if: steps.plugin.outputs.name == 'media-viewer'
+        with:
+          bun-version: "1.3.14"
+      - name: Install ffmpeg for its tests
+        if: steps.plugin.outputs.name == 'media-viewer'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       # R's program is tested where it's built: it needs Chad's own crates.
       - name: Test
         if: steps.plugin.outputs.name != 'r'
         working-directory: ${{ steps.plugin.outputs.name }}
+        env:
+          PLUGIN: ${{ steps.plugin.outputs.name }}
         run: |
-          if [[ -f process/go.mod ]]; then
+          if [[ $PLUGIN == media-viewer ]]; then
+            (cd process && go vet ./... && go test -race ./...)
+            bun test
+          elif [[ -f process/go.mod ]]; then
             (cd process && go vet ./... && go test -race ./...)
           elif [[ -f package.json ]]; then
             node --test test/*.test.ts
